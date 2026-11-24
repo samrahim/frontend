@@ -47,6 +47,20 @@ interface AuthContextType {
   setUser: (user: User | null) => void;
 }
 
+const fetchProfile = async (token: string): Promise<User> => {
+  const response = await fetch("http://62.171.141.151:8088/profile", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch profile");
+  }
+
+  return response.json();
+};
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -63,35 +77,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        try {
-          // إجبار Firebase على جلب Token حديث يحمل Custom Claims الجديدة (role و id)
-          const idToken = await firebaseUser.getIdToken(true);
-          localStorage.setItem("authToken", idToken);
+      setIsLoading(true);
 
-          const profileResponse = await fetch(
-            `http://62.171.141.151.:8088/profile`,
-            {
-              headers: { Authorization: "Bearer " + idToken },
-            }
-          );
-
-          if (profileResponse.ok) {
-            const profileData = await profileResponse.json();
-            setUser(profileData);
-          } else {
-            setUser(null);
-            localStorage.removeItem("authToken");
-          }
-        } catch (error) {
-          console.error("Failed to restore session:", error);
+      try {
+        if (!firebaseUser) {
           setUser(null);
+          localStorage.removeItem("authToken");
+          return;
         }
-      } else {
+
+        const idToken = await firebaseUser.getIdToken();
+
+        localStorage.setItem("authToken", idToken);
+
+        const profileData = await fetchProfile(idToken);
+
+        setUser(profileData);
+      } catch (error) {
+        console.error("Failed to restore session:", error);
         setUser(null);
         localStorage.removeItem("authToken");
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     });
 
     return () => unsubscribe();
@@ -110,7 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       let idToken = await userCredential.user.getIdToken();
       // console.log("Bearer ", idToken);
       const profileResponse = await fetch(
-        `http://62.171.141.151.:8088/profile`,
+        `http://62.171.141.151:8088/profile`,
         {
           method: "GET",
           headers: {
@@ -119,7 +127,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           },
         }
       );
-      console.log(profileResponse);
+      // console.log(profileResponse);
       if (!profileResponse.ok) {
         throw new Error("Failed to fetch profile");
       }

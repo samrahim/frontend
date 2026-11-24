@@ -1,7 +1,11 @@
 import { app, BrowserWindow, Menu } from "electron";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import fs from "node:fs";
+import os from "node:os";
 import isDev from "electron-is-dev";
+import { ipcMain } from "electron/main";
 
 // Recreate __dirname for ES Modules
 const __filename = fileURLToPath(import.meta.url);
@@ -30,6 +34,31 @@ function createWindow() {
   }
   mainWindow.on("closed", () => (mainWindow = null));
 }
+ipcMain.handle("print-pdf", async (_event, dataUri: string) => {
+  const base64 = dataUri.split(",")[1];
+  const file = path.join(os.tmpdir(), `receipt-${Date.now()}.pdf`);
+  fs.writeFileSync(file, Buffer.from(base64, "base64"));
+
+  const win = new BrowserWindow({
+    show: false,
+    webPreferences: { plugins: true },
+  });
+
+  await win.loadFile(file);
+  // give the PDF viewer a moment to render before printing
+  await new Promise((r) => setTimeout(r, 500));
+
+  return new Promise<boolean>((resolve) => {
+    win.webContents.print(
+      { silent: false, printBackground: true },
+      (success) => {
+        win.close();
+        fs.unlink(file, () => {});
+        resolve(success);
+      }
+    );
+  });
+});
 
 app.whenReady().then(() => {
   createWindow();

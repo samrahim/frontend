@@ -71,7 +71,6 @@ export function useClassroomSubscriptions({
   // Handle Classroom created events
   useEffect(() => {
     if (createdData?.classRoomCreated && onClassroomCreated) {
-      console.log("New Classroom created:", createdData.classRoomCreated);
       onClassroomCreated(createdData.classRoomCreated);
       setError(null);
       setIsConnected(true);
@@ -81,7 +80,6 @@ export function useClassroomSubscriptions({
   // Handle Classroom updated events
   useEffect(() => {
     if (updatedData?.classRoomUpdated && onClassroomUpdated) {
-      console.log("Classroom updated:", updatedData.classRoomUpdated);
       onClassroomUpdated(updatedData.classRoomUpdated);
       setError(null);
       setIsConnected(true);

@@ -14,9 +14,7 @@ import { createUploadLink } from "apollo-upload-client";
 
 import { auth } from "../firebase";
 
-const BACKEND_URL =
-  import.meta.env.VITE_GRAPHQL_URL || "http://62.171.141.151:8088/query";
-
+const BACKEND_URL = "http://62.171.141.151:8088/query";
 const BACKEND_WS_URL = BACKEND_URL.replace(/^http/, "ws");
 export const UPLOAD_URL = BACKEND_URL.replace("/query", "");
 

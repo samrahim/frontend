@@ -24,9 +24,7 @@ export function Header() {
   // Safe extraction for logo URL with fallbacke
   const schoolLogo = data?.infos?.edges?.[0]?.node?.logo;
 
-  const logoUrl = schoolLogo
-    ? `http://62.171.141.151.:8088${schoolLogo}`
-    : "/uploads/logo.png";
+  const logoUrl = schoolLogo ? `/api${schoolLogo}` : "/uploads/logo.png";
   const handleLogout = () => {
     logout();
     navigate("/login");

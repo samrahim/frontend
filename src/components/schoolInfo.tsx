@@ -29,9 +29,7 @@ export function SchoolInfosComponent() {
         setInfoId(node?.id || "");
         setName(node.name || "");
         setAddress(node.address || "");
-        setPreviewUrl(
-          node.logo ? `http://62.171.141.151.:8088${node.logo}` : ""
-        );
+        setPreviewUrl(node.logo ? `/api${node.logo}` : "");
       }
     },
   });

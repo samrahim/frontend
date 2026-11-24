@@ -232,7 +232,7 @@ export default function RecentInvoicesCard({
               {t("dashboard.totalOverdue")}:
             </Text>
             <Text sx={{ fontSize: 2, color: "danger", fontWeight: "bold" }}>
-              {totalOverdue.toFixed(2)} DA
+              {totalOverdue.toFixed(2)} EURO
             </Text>
           </Flex>
         </Flex>

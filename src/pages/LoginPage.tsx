@@ -44,7 +44,7 @@ export function LoginPage() {
         formData.append("address", address);
         formData.append("role", role);
 
-        const response = await fetch(`http://62.171.141.151.:8088/setup`, {
+        const response = await fetch("/api/setup", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -59,23 +59,8 @@ export function LoginPage() {
           );
         }
 
-        // إجبار Firebase على جلب Token جديد بعد تحديث الـ Claims في POST /setup
         if (auth.currentUser) {
-          const refreshedToken = await auth.currentUser.getIdToken(true);
-          localStorage.setItem("authToken", refreshedToken);
-        }
-
-        // جلب الـ Profile لتحديث AuthContext قبل التوجيه
-        const idToken = localStorage.getItem("authToken");
-        const profileResponse = await fetch(
-          `http://62.171.141.151.:8088/profile`,
-          {
-            headers: { Authorization: "Bearer " + idToken },
-          }
-        );
-        if (profileResponse.ok) {
-          const profileData = await profileResponse.json();
-          setUser(profileData);
+          await auth.currentUser.getIdToken(true);
         }
 
         navigate("/home");
@@ -89,7 +74,6 @@ export function LoginPage() {
       setIsLoading(false);
     }
   };
-
   return (
     <Flex
       sx={{

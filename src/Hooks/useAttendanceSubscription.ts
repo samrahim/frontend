@@ -12,8 +12,6 @@ export function useAttendanceRealtime({ onAttendanceUpdate }: Props = {}) {
   useEffect(() => {
     if (!data?.attendancesUpdated) return;
 
-    console.log("📡 Attendance update received:", data.attendancesUpdated);
-
     onAttendanceUpdate?.(data.attendancesUpdated);
   }, [data, onAttendanceUpdate]);
 

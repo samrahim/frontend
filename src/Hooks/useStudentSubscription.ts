@@ -56,7 +56,6 @@ export function useStudentSubscriptions({
   // ✅ Handle student created
   useEffect(() => {
     if (createdData?.studentCreated && onStudentCreated) {
-      console.log("New Student created:", createdData.studentCreated);
       onStudentCreated(createdData.studentCreated);
       setError(null);
       setIsConnected(true);
@@ -66,7 +65,6 @@ export function useStudentSubscriptions({
   // ✅ Handle student updated
   useEffect(() => {
     if (updatedData?.studentUpdated && onStudentUpdated) {
-      console.log("Student updated:", updatedData.studentUpdated);
       onStudentUpdated(updatedData.studentUpdated);
       setError(null);
       setIsConnected(true);
