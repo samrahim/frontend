@@ -1498,9 +1498,6 @@ type CourseEnrollment implements Node {
   """Whether the enrollment has been stopped."""
   stopped: Boolean
 
-  """Discount multiplier applied (1.0 = no discount, 0.5 = 50% off)."""
-  discount: Float!
-
   """Additional notes about this enrollment."""
   note: String
 
@@ -1510,8 +1507,6 @@ type CourseEnrollment implements Node {
   student: Student
   stoppedBy: User
   creator: User!
-  paymentPlans: [MonthlyPaymentPlan!]
-  invoices: [Invoice!]
   linkedEnrollments: [Session!]
 }
 
@@ -1631,16 +1626,6 @@ input CourseEnrollmentWhereInput {
   stoppedIsNil: Boolean
   stoppedNotNil: Boolean
 
-  """discount field predicates"""
-  discount: Float
-  discountNEQ: Float
-  discountIn: [Float!]
-  discountNotIn: [Float!]
-  discountGT: Float
-  discountGTE: Float
-  discountLT: Float
-  discountLTE: Float
-
   """note field predicates"""
   note: String
   noteNEQ: String
@@ -1690,14 +1675,6 @@ input CourseEnrollmentWhereInput {
   """creator edge predicates"""
   hasCreator: Boolean
   hasCreatorWith: [UserWhereInput!]
-
-  """payment_plans edge predicates"""
-  hasPaymentPlans: Boolean
-  hasPaymentPlansWith: [MonthlyPaymentPlanWhereInput!]
-
-  """invoices edge predicates"""
-  hasInvoices: Boolean
-  hasInvoicesWith: [InvoiceWhereInput!]
 
   """linked_enrollments edge predicates"""
   hasLinkedEnrollments: Boolean
@@ -1973,9 +1950,6 @@ input CreateCourseEnrollmentInput {
   """Whether the enrollment has been stopped."""
   stopped: Boolean
 
-  """Discount multiplier applied (1.0 = no discount, 0.5 = 50% off)."""
-  discount: Float
-
   """Additional notes about this enrollment."""
   note: String
 
@@ -1985,8 +1959,6 @@ input CreateCourseEnrollmentInput {
   studentID: ID
   stoppedByID: ID
   creatorID: ID!
-  paymentPlanIDs: [ID!]
-  invoiceIDs: [ID!]
   linkedEnrollmentIDs: [ID!]
 }
 
@@ -2080,29 +2052,8 @@ input CreateGroupInput {
   """Color code for UI representation of the group."""
   color: Int
 
-  """Number of students scheduled per hour."""
-  hourlyVolume: Int
-
-  """Price charged per billing unit (hour, session, or once)."""
-  pricePerUnit: Float!
-
-  """Expected revenue for the group."""
-  expected: Float!
-
-  """Billing unit type: 'hour', 'session', or 'once'."""
-  billingUnit: GroupBillingUnit
-
-  """Number of sessions/units required before generating an invoice."""
-  invoiceThreshold: Int
-
   """Whether to block students from modifying their enrollment."""
   blockStudents: Boolean
-
-  """Billing cycle timing: 'before' (prepayment) or 'after' (postpayment)."""
-  billingCycle: GroupBillingCycle
-
-  """Whether to track and generate billing for this group."""
-  trackBilling: Boolean
 
   """Start date of the group's active period."""
   startDate: Time
@@ -2227,6 +2178,7 @@ input CreateInfoInput {
 
   """school work end time (HH:mm), same for all days"""
   schoolWorkEndTime: String
+  defaultschoolfee: Float
   holidayIDs: [ID!]
   portalSettingsID: ID
   cateringServiceID: ID
@@ -2251,10 +2203,8 @@ input CreateInvoiceInput {
 
   """Timestamp when the invoice was created."""
   createdAt: Time
-  enrollmentID: ID
   transactionIDs: [ID!]
   studentID: ID!
-  monthlyPlanID: ID
 }
 
 """
@@ -2340,7 +2290,6 @@ input CreateMonthlyPaymentPlanInput {
 
   """When payment was done"""
   paidAt: Time
-  enrollmentID: ID!
   invoiceID: ID
 }
 
@@ -2775,6 +2724,7 @@ input CreateStudentInput {
   hifdhsessionIDs: [ID!]
   recitationsessionIDs: [ID!]
   extraMeetParticipationIDs: [ID!]
+  invoiceID: ID
 }
 
 """
@@ -3018,6 +2968,7 @@ input CreateTransactionsInput {
 
   """Optional notes or description for the transaction."""
   note: String
+  studentInvoiceID: ID
   invoiceIDs: [ID!]
   studentID: ID
   cashierID: ID
@@ -3778,29 +3729,8 @@ type Group implements Node {
   """Color code for UI representation of the group."""
   color: Int
 
-  """Number of students scheduled per hour."""
-  hourlyVolume: Int
-
-  """Price charged per billing unit (hour, session, or once)."""
-  pricePerUnit: Float!
-
-  """Expected revenue for the group."""
-  expected: Float!
-
-  """Billing unit type: 'hour', 'session', or 'once'."""
-  billingUnit: GroupBillingUnit!
-
-  """Number of sessions/units required before generating an invoice."""
-  invoiceThreshold: Int!
-
   """Whether to block students from modifying their enrollment."""
   blockStudents: Boolean!
-
-  """Billing cycle timing: 'before' (prepayment) or 'after' (postpayment)."""
-  billingCycle: GroupBillingCycle!
-
-  """Whether to track and generate billing for this group."""
-  trackBilling: Boolean!
 
   """Start date of the group's active period."""
   startDate: Time!
@@ -3814,20 +3744,6 @@ type Group implements Node {
   deposit: Float!
   expectedTotal: Float!
   rest: Float!
-}
-
-"""GroupBillingCycle is enum for the field billing_cycle"""
-enum GroupBillingCycle {
-  before
-  after
-}
-
-"""GroupBillingUnit is enum for the field billing_unit"""
-enum GroupBillingUnit {
-  hour
-  session
-  once
-  monthly
 }
 
 """A connection to a list of items."""
@@ -3865,8 +3781,6 @@ enum GroupOrderField {
   CREATED_AT
   UPDATED_AT
   NAME
-  UNIT
-  PAYMENT_TIME
 }
 
 type GroupSchedule {
@@ -4067,67 +3981,9 @@ input GroupWhereInput {
   colorIsNil: Boolean
   colorNotNil: Boolean
 
-  """hourly_volume field predicates"""
-  hourlyVolume: Int
-  hourlyVolumeNEQ: Int
-  hourlyVolumeIn: [Int!]
-  hourlyVolumeNotIn: [Int!]
-  hourlyVolumeGT: Int
-  hourlyVolumeGTE: Int
-  hourlyVolumeLT: Int
-  hourlyVolumeLTE: Int
-  hourlyVolumeIsNil: Boolean
-  hourlyVolumeNotNil: Boolean
-
-  """price_per_unit field predicates"""
-  pricePerUnit: Float
-  pricePerUnitNEQ: Float
-  pricePerUnitIn: [Float!]
-  pricePerUnitNotIn: [Float!]
-  pricePerUnitGT: Float
-  pricePerUnitGTE: Float
-  pricePerUnitLT: Float
-  pricePerUnitLTE: Float
-
-  """expected field predicates"""
-  expected: Float
-  expectedNEQ: Float
-  expectedIn: [Float!]
-  expectedNotIn: [Float!]
-  expectedGT: Float
-  expectedGTE: Float
-  expectedLT: Float
-  expectedLTE: Float
-
-  """billing_unit field predicates"""
-  billingUnit: GroupBillingUnit
-  billingUnitNEQ: GroupBillingUnit
-  billingUnitIn: [GroupBillingUnit!]
-  billingUnitNotIn: [GroupBillingUnit!]
-
-  """invoice_threshold field predicates"""
-  invoiceThreshold: Int
-  invoiceThresholdNEQ: Int
-  invoiceThresholdIn: [Int!]
-  invoiceThresholdNotIn: [Int!]
-  invoiceThresholdGT: Int
-  invoiceThresholdGTE: Int
-  invoiceThresholdLT: Int
-  invoiceThresholdLTE: Int
-
   """block_students field predicates"""
   blockStudents: Boolean
   blockStudentsNEQ: Boolean
-
-  """billing_cycle field predicates"""
-  billingCycle: GroupBillingCycle
-  billingCycleNEQ: GroupBillingCycle
-  billingCycleIn: [GroupBillingCycle!]
-  billingCycleNotIn: [GroupBillingCycle!]
-
-  """track_billing field predicates"""
-  trackBilling: Boolean
-  trackBillingNEQ: Boolean
 
   """start_date field predicates"""
   startDate: Time
@@ -4538,6 +4394,7 @@ type Info implements Node {
 
   """school work end time (HH:mm), same for all days"""
   schoolWorkEndTime: String!
+  defaultschoolfee: Float!
   holidays: [Holiday!]
   portalSettings: PortalSettings
   cateringService: CateringService
@@ -4727,6 +4584,16 @@ input InfoWhereInput {
   schoolWorkEndTimeEqualFold: String
   schoolWorkEndTimeContainsFold: String
 
+  """defaultSchoolFee field predicates"""
+  defaultschoolfee: Float
+  defaultschoolfeeNEQ: Float
+  defaultschoolfeeIn: [Float!]
+  defaultschoolfeeNotIn: [Float!]
+  defaultschoolfeeGT: Float
+  defaultschoolfeeGTE: Float
+  defaultschoolfeeLT: Float
+  defaultschoolfeeLTE: Float
+
   """holidays edge predicates"""
   hasHolidays: Boolean
   hasHolidaysWith: [HolidayWhereInput!]
@@ -4766,10 +4633,8 @@ type Invoice implements Node {
 
   """Timestamp when the invoice was created."""
   createdAt: Time!
-  enrollment: CourseEnrollment
   transactions: [Transactions!]
   student: Student!
-  monthlyPlan: MonthlyPaymentPlan
 }
 
 """A connection to a list of items."""
@@ -4791,6 +4656,11 @@ type InvoiceEdge {
 
   """A cursor for use in pagination."""
   cursor: Cursor!
+}
+
+input InvoicePricingInput {
+  amount: Float
+  discountPercent: Float
 }
 
 """
@@ -4856,10 +4726,6 @@ input InvoiceWhereInput {
   createdAtLT: Time
   createdAtLTE: Time
 
-  """enrollment edge predicates"""
-  hasEnrollment: Boolean
-  hasEnrollmentWith: [CourseEnrollmentWhereInput!]
-
   """transactions edge predicates"""
   hasTransactions: Boolean
   hasTransactionsWith: [TransactionsWhereInput!]
@@ -4867,10 +4733,6 @@ input InvoiceWhereInput {
   """student edge predicates"""
   hasStudent: Boolean
   hasStudentWith: [StudentWhereInput!]
-
-  """monthly_plan edge predicates"""
-  hasMonthlyPlan: Boolean
-  hasMonthlyPlanWith: [MonthlyPaymentPlanWhereInput!]
 }
 
 type Message implements Node {
@@ -5261,7 +5123,6 @@ type MonthlyPaymentPlan implements Node {
 
   """When payment was done"""
   paidAt: Time
-  enrollment: CourseEnrollment!
   invoice: Invoice
 }
 
@@ -5371,10 +5232,6 @@ input MonthlyPaymentPlanWhereInput {
   paidAtIsNil: Boolean
   paidAtNotNil: Boolean
 
-  """enrollment edge predicates"""
-  hasEnrollment: Boolean
-  hasEnrollmentWith: [CourseEnrollmentWhereInput!]
-
   """invoice edge predicates"""
   hasInvoice: Boolean
   hasInvoiceWith: [InvoiceWhereInput!]
@@ -5474,7 +5331,7 @@ type Mutation {
   updateStop(id: ID!, input: UpdateStopInput!): Stop!
   updateStops(ids: [ID!]!, input: UpdateStopInput!): [Stop!]!
   deleteStop(id: Int!): Boolean!
-  createStudent(input: CreateStudentInput!, file: Upload, parentInput: CreateParentInput, withCatering: Boolean): Student!
+  createStudent(input: CreateStudentInput!, file: Upload, parentInput: CreateParentInput, withCatering: Boolean, pricing: InvoicePricingInput): Student!
   banStudent(id: ID!): Student!
   activateStudent(id: ID!): Student!
   unbanStudent(id: ID!): Student!
@@ -5488,6 +5345,8 @@ type Mutation {
   seedStudents(count: Int!): Boolean!
   createStudentDisponibility(input: CreateStudentDisponibilityInput!): StudentDisponibility!
   updateStudentDisponibility(id: ID!, updator: ID!, input: UpdateStudentDisponibilityInput!): StudentDisponibility!
+  payInvoice(studentID: ID!, amount: Float!, note: String): Transactions!
+  updateInvoicePricing(studentID: ID!, pricing: InvoicePricingInput!): StudentInvoice!
   createSubject(input: CreateSubjectInput!): Subject!
   updateSubject(id: ID!, updator: ID!, input: UpdateSubjectInput!): Subject!
   seedSubjects: Boolean!
@@ -5497,12 +5356,13 @@ type Mutation {
   deleteTag(id: ID!): Boolean!
   clearTags: Int!
   seedTeachers(count: Int!): Boolean!
-  createTeacher(input: CreateTeacherInput!, file: Upload): Teacher!
+  createTeacher(input: CreateTeacherInput!, file: Upload, password: String): Teacher!
   updateTeacher(id: ID!, input: UpdateTeacherInput!, file: Upload): Teacher!
   updateTeachers(ids: [ID!]!, input: UpdateTeacherInput!): [Teacher!]!
   deleteTeacher(id: ID!): Boolean!
   clearTeachers: Int!
   importTeachers(file: Upload!): Boolean!
+  adminResetTeacherPassword(teacherId: ID!, newPassword: String!): Boolean!
   createTeacherPayment(input: CreateTeacherPaymentInput!): TeacherPayment!
   updatePayroll(id: ID!, input: UpdateTeacherPayrollInput!): TeacherPayroll!
   createTodo(input: CreateTodoInput!, file: Upload, tagsInputs: [CreateTagInput]): Todo!
@@ -7362,6 +7222,7 @@ type Query {
   studentsPagination(take: Int, skip: Int, where: StudentWhereInput): [Student]
   exportExcel: String
   scan(barcode: String!): [ScanStudentResult!]
+  studentInvoice(studentID: ID!): StudentInvoice
   exportSubjectExcel: String
   teacherExpectedPayments(id: ID!): teacherExpectedPayment!
   exportTeacherExcel: String
@@ -8413,6 +8274,7 @@ type Student implements Node {
   hifdhsessions: [Hifdh!]
   recitationsessions: [Recitation!]
   extraMeetParticipations: [ExtraMeetParticipation!]
+  invoice: StudentInvoice
 }
 
 """A connection to a list of items."""
@@ -8539,6 +8401,113 @@ type StudentGroupPayment {
   paid: Float!
   unPaid: Float!
   rest: Float!
+}
+
+type StudentInvoice implements Node {
+  id: ID!
+  baseAmount: Float!
+  amount: Float!
+  discountPercent: Float
+  paidAmount: Float!
+  status: StudentInvoiceStatus!
+  createdAt: Time!
+  student: Student!
+  transactions: [Transactions!]
+  remaining: Float!
+}
+
+"""StudentInvoiceStatus is enum for the field status"""
+enum StudentInvoiceStatus {
+  unpaid
+  partially_paid
+  paid
+  cancelled
+}
+
+"""
+StudentInvoiceWhereInput is used for filtering StudentInvoice objects.
+Input was generated by ent.
+"""
+input StudentInvoiceWhereInput {
+  not: StudentInvoiceWhereInput
+  and: [StudentInvoiceWhereInput!]
+  or: [StudentInvoiceWhereInput!]
+
+  """id field predicates"""
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idGT: ID
+  idGTE: ID
+  idLT: ID
+  idLTE: ID
+
+  """base_amount field predicates"""
+  baseAmount: Float
+  baseAmountNEQ: Float
+  baseAmountIn: [Float!]
+  baseAmountNotIn: [Float!]
+  baseAmountGT: Float
+  baseAmountGTE: Float
+  baseAmountLT: Float
+  baseAmountLTE: Float
+
+  """amount field predicates"""
+  amount: Float
+  amountNEQ: Float
+  amountIn: [Float!]
+  amountNotIn: [Float!]
+  amountGT: Float
+  amountGTE: Float
+  amountLT: Float
+  amountLTE: Float
+
+  """discount_percent field predicates"""
+  discountPercent: Float
+  discountPercentNEQ: Float
+  discountPercentIn: [Float!]
+  discountPercentNotIn: [Float!]
+  discountPercentGT: Float
+  discountPercentGTE: Float
+  discountPercentLT: Float
+  discountPercentLTE: Float
+  discountPercentIsNil: Boolean
+  discountPercentNotNil: Boolean
+
+  """paid_amount field predicates"""
+  paidAmount: Float
+  paidAmountNEQ: Float
+  paidAmountIn: [Float!]
+  paidAmountNotIn: [Float!]
+  paidAmountGT: Float
+  paidAmountGTE: Float
+  paidAmountLT: Float
+  paidAmountLTE: Float
+
+  """status field predicates"""
+  status: StudentInvoiceStatus
+  statusNEQ: StudentInvoiceStatus
+  statusIn: [StudentInvoiceStatus!]
+  statusNotIn: [StudentInvoiceStatus!]
+
+  """created_at field predicates"""
+  createdAt: Time
+  createdAtNEQ: Time
+  createdAtIn: [Time!]
+  createdAtNotIn: [Time!]
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+
+  """student edge predicates"""
+  hasStudent: Boolean
+  hasStudentWith: [StudentWhereInput!]
+
+  """transactions edge predicates"""
+  hasTransactions: Boolean
+  hasTransactionsWith: [TransactionsWhereInput!]
 }
 
 """StudentLevel is enum for the field level"""
@@ -8972,6 +8941,10 @@ input StudentWhereInput {
   """extra_meet_participations edge predicates"""
   hasExtraMeetParticipations: Boolean
   hasExtraMeetParticipationsWith: [ExtraMeetParticipationWhereInput!]
+
+  """invoice edge predicates"""
+  hasInvoice: Boolean
+  hasInvoiceWith: [StudentInvoiceWhereInput!]
 }
 
 type Subject implements Node {
@@ -9339,6 +9312,9 @@ type Teacher implements Node {
 
   """First payroll date. Used to know which weeks count for BIWEEKLY."""
   paymentAnchorDate: Time
+
+  """Timestamp of the last password change."""
+  passwordChangedAt: Time
   creator: User
   prefSubject: Subject
   payments: [TeacherPayment!]
@@ -9348,6 +9324,7 @@ type Teacher implements Node {
   recitationevaluations: [Recitation!]
   extraMeets: [ExtraMeet!]
   payrolls: [TeacherPayroll!]
+  hasPassword: Boolean!
 }
 
 """A connection to a list of items."""
@@ -10305,6 +10282,18 @@ input TeacherWhereInput {
   paymentAnchorDateIsNil: Boolean
   paymentAnchorDateNotNil: Boolean
 
+  """password_changed_at field predicates"""
+  passwordChangedAt: Time
+  passwordChangedAtNEQ: Time
+  passwordChangedAtIn: [Time!]
+  passwordChangedAtNotIn: [Time!]
+  passwordChangedAtGT: Time
+  passwordChangedAtGTE: Time
+  passwordChangedAtLT: Time
+  passwordChangedAtLTE: Time
+  passwordChangedAtIsNil: Boolean
+  passwordChangedAtNotNil: Boolean
+
   """creator edge predicates"""
   hasCreator: Boolean
   hasCreatorWith: [UserWhereInput!]
@@ -10742,6 +10731,7 @@ type Transactions implements Node {
 
   """Optional notes or description for the transaction."""
   note: String
+  studentInvoice: StudentInvoice
   invoice: [Invoice!]
   student: Student
   cashier: User
@@ -10849,6 +10839,10 @@ input TransactionsWhereInput {
   noteNotNil: Boolean
   noteEqualFold: String
   noteContainsFold: String
+
+  """student_invoice edge predicates"""
+  hasStudentInvoice: Boolean
+  hasStudentInvoiceWith: [StudentInvoiceWhereInput!]
 
   """invoice edge predicates"""
   hasInvoice: Boolean
@@ -11427,12 +11421,6 @@ input UpdateCourseEnrollmentInput {
   stoppedByID: ID
   clearStoppedBy: Boolean
   creatorID: ID
-  addPaymentPlanIDs: [ID!]
-  removePaymentPlanIDs: [ID!]
-  clearPaymentPlans: Boolean
-  addInvoiceIDs: [ID!]
-  removeInvoiceIDs: [ID!]
-  clearInvoices: Boolean
   addLinkedEnrollmentIDs: [ID!]
   removeLinkedEnrollmentIDs: [ID!]
   clearLinkedEnrollments: Boolean
@@ -11528,18 +11516,8 @@ input UpdateGroupInput {
   color: Int
   clearColor: Boolean
 
-  """Number of students scheduled per hour."""
-  hourlyVolume: Int
-  clearHourlyVolume: Boolean
-
-  """Expected revenue for the group."""
-  expected: Float
-
   """Whether to block students from modifying their enrollment."""
   blockStudents: Boolean
-
-  """Whether to track and generate billing for this group."""
-  trackBilling: Boolean
 
   """Start date of the group's active period."""
   startDate: Time
@@ -11678,6 +11656,7 @@ input UpdateInfoInput {
 
   """school work end time (HH:mm), same for all days"""
   schoolWorkEndTime: String
+  defaultschoolfee: Float
   addHolidayIDs: [ID!]
   removeHolidayIDs: [ID!]
   clearHolidays: Boolean
@@ -11708,14 +11687,10 @@ input UpdateInvoiceInput {
   """Date when the invoice was fully paid."""
   paidDate: Time
   clearPaidDate: Boolean
-  enrollmentID: ID
-  clearEnrollment: Boolean
   addTransactionIDs: [ID!]
   removeTransactionIDs: [ID!]
   clearTransactions: Boolean
   studentID: ID
-  monthlyPlanID: ID
-  clearMonthlyPlan: Boolean
 }
 
 """
@@ -11814,7 +11789,6 @@ input UpdateMonthlyPaymentPlanInput {
   """When payment was done"""
   paidAt: Time
   clearPaidAt: Boolean
-  enrollmentID: ID
   invoiceID: ID
   clearInvoice: Boolean
 }
@@ -12323,6 +12297,8 @@ input UpdateStudentInput {
   addExtraMeetParticipationIDs: [ID!]
   removeExtraMeetParticipationIDs: [ID!]
   clearExtraMeetParticipations: Boolean
+  invoiceID: ID
+  clearInvoice: Boolean
 }
 
 """
@@ -12606,6 +12582,8 @@ input UpdateTransactionsInput {
   """Optional notes or description for the transaction."""
   note: String
   clearNote: Boolean
+  studentInvoiceID: ID
+  clearStudentInvoice: Boolean
   addInvoiceIDs: [ID!]
   removeInvoiceIDs: [ID!]
   clearInvoice: Boolean

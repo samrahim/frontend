@@ -9,12 +9,11 @@ import { getMainDefinition } from "@apollo/client/utilities";
 import { GraphQLWsLink } from "@apollo/client/link/subscriptions";
 import { createClient } from "graphql-ws";
 
-// ✅ الاستيراد الصحيح عبر Named Import
 import { createUploadLink } from "apollo-upload-client";
 
 import { auth } from "../firebase";
 
-const BACKEND_URL = "http://62.171.141.151:8088/query";
+const BACKEND_URL = "http://localhost:8081/query";
 const BACKEND_WS_URL = BACKEND_URL.replace(/^http/, "ws");
 export const UPLOAD_URL = BACKEND_URL.replace("/query", "");
 

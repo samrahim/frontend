@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { gql } from "@apollo/client";
+
 import { Box, Button, Card, Flex, Input, Label, Select, Text } from "theme-ui";
 import {
   TeacherGender,
@@ -8,13 +8,14 @@ import {
   useStopTeacherMutation,
   TeacherPaymentType,
   TeacherPaymentFrequency,
+  useUpdateTeacherPasswprdMutation,
 } from "../graphql";
 import { useEffect, useMemo, useState } from "react";
 import { Layout } from "../components/Layout";
-import { LuContact, LuUser } from "react-icons/lu";
+import { LuContact, LuKeyRound, LuUser } from "react-icons/lu";
 import { t } from "i18next";
 import PhoneInputSource from "react-phone-input-2";
-import "react-phone-input-2/lib/style.css"; // تأكد أيضاً من استيراد الـ CSS إذا لم تكن قد استوردته مسبقاً
+import "react-phone-input-2/lib/style.css";
 const PhoneInput = (PhoneInputSource as any).default || PhoneInputSource;
 import {
   ColumnDef,
@@ -43,7 +44,7 @@ interface TeacherForm {
   paymentType: TeacherPaymentType | "";
   paymentFrequency: TeacherPaymentFrequency | "";
   paymentAnchorDate: string; // YYYY-MM-DD or ""
-  paymentAmount: number; // string so it can be empty
+  paymentAmount: number;
 }
 
 const TeacherEditPage: React.FC = () => {
@@ -57,6 +58,8 @@ const TeacherEditPage: React.FC = () => {
 
   const teacher =
     data?.node && data.node.__typename === "Teacher" ? data.node : null;
+  const hasPassword = Boolean(teacher?.hasPassword);
+
   const hasPayrolls = (teacher?.payrolls?.length ?? 0) > 0;
   const isOnceLocked =
     hasPayrolls && teacher?.paymentType === TeacherPaymentType.Once;
@@ -93,6 +96,17 @@ const TeacherEditPage: React.FC = () => {
     paymentType: TeacherPaymentType.Hourly,
   });
 
+  // Password reset state (never stores or displays an existing password)
+  const [showResetForm, setShowResetForm] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordStatus, setPasswordStatus] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  const [updateTeacherPassword, { loading: resettingPassword }] =
+    useUpdateTeacherPasswprdMutation();
+
   const toInputDate = (iso?: string | null) => {
     if (!iso) return "";
     const d = new Date(iso);
@@ -120,6 +134,7 @@ const TeacherEditPage: React.FC = () => {
       isStopped: Boolean(a.stoppedAt),
     })),
   });
+
   useEffect(() => {
     if (teacher) setForm(mapTeacherToForm(teacher));
   }, [teacher]);
@@ -127,8 +142,7 @@ const TeacherEditPage: React.FC = () => {
   const isDirty = useMemo(() => {
     if (!teacher) return false;
     const original = mapTeacherToForm(teacher);
-    // Layer A: Profile Fields Check
-    const teacherChanged =
+    return (
       form.firstName !== original.firstName ||
       form.lastName !== original.lastName ||
       form.email !== original.email ||
@@ -139,26 +153,15 @@ const TeacherEditPage: React.FC = () => {
       form.paymentType !== original.paymentType ||
       form.paymentFrequency !== original.paymentFrequency ||
       form.paymentAnchorDate !== original.paymentAnchorDate ||
-      form.paymentAmount !== original.paymentAmount;
-
-    // Layer B: Deep Assignment Comparison
-    // const baselineAssignments = (teacher.assignments || []).map((a) => ({
-    //   id: a.id,
-    //   subjectName: a.subject?.name || "",
-    //   groupName: a.group?.name || "",
-    //   isStopped: Boolean(a.stoppedAt),
-    // }));
-
-    // const assignmentsChanged =
-    // JSON.stringify(form.assignments) !== JSON.stringify(baselineAssignments);
-
-    return teacherChanged;
+      form.paymentAmount !== original.paymentAmount
+    );
   }, [form, teacher]);
 
   const [updateTeacher, { loading: updating }] = useUpdateTeacherMutation();
   const [stopTeacher, { loading: stoppingAssignment }] =
     useStopTeacherMutation();
   const [paymentError, setPaymentError] = useState("");
+
   const handleSave = async () => {
     if (!id || !teacher) return;
     setPaymentError("");
@@ -170,7 +173,6 @@ const TeacherEditPage: React.FC = () => {
       form.paymentAmount,
     ].filter((v) => v !== "").length;
 
-    // all-or-nothing: partial config would be silently ignored by the cron
     if (filled !== 0 && filled !== 4) {
       setPaymentError(
         "Fill all payment fields (type, frequency, start date, amount) or leave them all empty."
@@ -187,7 +189,6 @@ const TeacherEditPage: React.FC = () => {
         ? {
             paymentType: form.paymentType as TeacherPaymentType,
             paymentFrequency: form.paymentFrequency as TeacherPaymentFrequency,
-            // noon local time: stays on the same calendar day in any timezone
             paymentAnchorDate: new Date(
               `${form.paymentAnchorDate}T12:00:00`
             ).toISOString(),
@@ -215,26 +216,58 @@ const TeacherEditPage: React.FC = () => {
       });
       if (response.data) refetch();
     } catch (e: any) {
-      // backend validation errors (locked fields) appear here
       setPaymentError(e?.message || "Failed to save changes");
     }
   };
+
   const handleDiscard = () => teacher && setForm(mapTeacherToForm(teacher));
 
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!teacher) return;
+    setPasswordStatus(null);
+
+    if (newPassword.trim().length < 6) {
+      setPasswordStatus({
+        type: "error",
+        message: "New password must be at least 6 characters.",
+      });
+      return;
+    }
+
+    try {
+      await updateTeacherPassword({
+        variables: {
+          teacherId: teacher.id,
+          newPassword: newPassword,
+        },
+      });
+      setNewPassword("");
+      setShowResetForm(false);
+      setPasswordStatus({
+        type: "success",
+        message: "Password updated successfully.",
+      });
+      refetch();
+    } catch (err: any) {
+      setPasswordStatus({
+        type: "error",
+        message: err?.message || "Failed to reset password.",
+      });
+    }
+  };
+
   const handleToggleStopAssignment = async (assignmentId: string) => {
-    console.log("Attempting to stop assignment with ID:", assignmentId);
     try {
       await stopTeacher({
         variables: { id: assignmentId },
         onCompleted: () => {
-          // Update the local form state to reflect the stopped assignment
           setForm((prevForm) => ({
             ...prevForm,
             assignments: prevForm.assignments.map((item) =>
               item.id === assignmentId ? { ...item, isStopped: true } : item
             ),
           }));
-          // refetch(); // Refresh the data to reflect the stopped assignment
         },
         onError: (error) => {
           console.error("Failed to stop assignment:", error);
@@ -248,7 +281,6 @@ const TeacherEditPage: React.FC = () => {
   const bgColor = "var(--theme-ui-colors-background)";
   const textColor = "var(--theme-ui-colors-text)";
 
-  // Strongly typed column definitions mapping against our localized form state definition
   const columnHelper = createColumnHelper<FormAssignment>();
   const columns = useMemo(
     () => [
@@ -274,7 +306,7 @@ const TeacherEditPage: React.FC = () => {
           return (
             <Button
               variant="secondary"
-              onClick={() => handleToggleStopAssignment(row.id)} // Fixed execution invocation
+              onClick={() => handleToggleStopAssignment(row.id)}
               disabled={row.isStopped || stoppingAssignment}
               sx={{
                 cursor: "pointer",
@@ -298,7 +330,6 @@ const TeacherEditPage: React.FC = () => {
     []
   );
 
-  // Fixed: Connect table mapping directly to form state array to show reactive UI updates
   const table = useReactTable({
     data: form.assignments,
     columns: columns as ColumnDef<FormAssignment>[],
@@ -396,7 +427,7 @@ const TeacherEditPage: React.FC = () => {
           {/* PERSONAL INFO CONTAINER */}
           <Box
             sx={{
-              mb: 5,
+              mb: 4,
               pb: 3,
               borderBottom: "1px solid",
               borderColor: "border",
@@ -632,6 +663,137 @@ const TeacherEditPage: React.FC = () => {
           </Box>
         </Box>
 
+        {/* ACCOUNT & PASSWORD CARD */}
+        <Card
+          sx={{
+            p: 4,
+            mb: 4,
+            bg: "background",
+            border: "1px solid",
+            borderColor: "border",
+            borderRadius: "lg",
+          }}
+        >
+          <Flex
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 3,
+            }}
+          >
+            <Flex sx={{ alignItems: "center", gap: 3 }}>
+              <LuKeyRound size={20} />
+              <Box>
+                <Text
+                  sx={{ fontSize: 3, fontWeight: "bold", display: "block" }}
+                >
+                  {t("teachers.accountPassword")}
+                </Text>
+                <Flex sx={{ alignItems: "center", gap: 2, mt: 1 }}>
+                  <Text
+                    as="span"
+                    sx={{
+                      fontSize: 1,
+                      fontWeight: "bold",
+                      px: 2,
+                      py: 1,
+                      borderRadius: "md",
+                      bg: hasPassword ? "muted" : "transparent",
+                      border: "1px solid",
+                      borderColor: hasPassword ? "primary" : "orange",
+                      color: hasPassword ? "primary" : "orange",
+                    }}
+                  >
+                    {hasPassword
+                      ? t("teachers.passwordSetHidden")
+                      : t("teachers.noPasswordSet")}
+                  </Text>
+                </Flex>
+              </Box>
+            </Flex>
+
+            <Button
+              type="button"
+              onClick={() => {
+                setPasswordStatus(null);
+                setShowResetForm((prev) => !prev);
+              }}
+              sx={{
+                bg: showResetForm ? "muted" : "primary",
+                color: showResetForm ? "text" : "white",
+                cursor: "pointer",
+                fontWeight: "bold",
+              }}
+            >
+              {showResetForm
+                ? t("teachers.cancel")
+                : t("teachers.resetPassword")}
+            </Button>
+          </Flex>
+
+          {showResetForm && (
+            <Box
+              as="form"
+              onSubmit={handleResetPassword}
+              sx={{
+                mt: 4,
+                pt: 3,
+                borderTop: "1px solid",
+                borderColor: "border",
+              }}
+            >
+              <Label
+                htmlFor="newTeacherPassword"
+                sx={{ fontWeight: "bold", mb: 2 }}
+              >
+                {t("teachers.newPassword")}
+              </Label>
+              <Flex sx={{ gap: 2, flexWrap: ["wrap", "nowrap"] }}>
+                <Input
+                  id="newTeacherPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder={t("teachers.newPasswordPlaceholder")}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  sx={{ flex: 1 }}
+                />
+                <Button
+                  type="submit"
+                  disabled={resettingPassword || !newPassword.trim()}
+                  sx={{
+                    bg: "primary",
+                    color: "white",
+                    px: 4,
+                    cursor: "pointer",
+                    fontWeight: "bold",
+                    "&:disabled": { opacity: 0.6 },
+                  }}
+                >
+                  {resettingPassword
+                    ? t("teachers.resettingPassword")
+                    : t("teachers.confirmReset")}
+                </Button>
+              </Flex>
+            </Box>
+          )}
+
+          {passwordStatus && (
+            <Text
+              sx={{
+                mt: 3,
+                display: "block",
+                fontSize: 1,
+                fontWeight: "medium",
+                color: passwordStatus.type === "success" ? "primary" : "red",
+              }}
+            >
+              {passwordStatus.message}
+            </Text>
+          )}
+        </Card>
+
         <Card
           sx={{
             p: 4,
@@ -810,6 +972,7 @@ const TeacherEditPage: React.FC = () => {
             </Text>
           )}
         </Card>
+
         {/* Dynamic Assignments Table Card */}
         <Card
           sx={{

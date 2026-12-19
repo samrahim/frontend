@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Box,
   Card,
@@ -23,31 +24,26 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useEnrollemntInfoQuery } from "../graphql";
+import { Layout } from "../components/Layout";
 
 const normalizeHex = (color: number | string | null | undefined): string => {
-  // If missing or null, return fallback green
   if (color === null || color === undefined) return "#16a34a";
 
-  // If it's already a string hex code (e.g. "#16a34a" or "16a34a")
   if (typeof color === "string") {
     let clean = color.trim();
     if (!clean.startsWith("#")) clean = "#" + clean;
-    if (clean.length === 9) clean = clean.slice(0, 7); // drop alpha if present
+    if (clean.length === 9) clean = clean.slice(0, 7);
     return /^#[0-9A-Fa-f]{6}$/.test(clean) ? clean : "#16a34a";
   }
 
-  // If it's a decimal number (e.g. 14687012 or 48340)
   if (typeof color === "number") {
-    // Convert to hex, pad with leading zeros to ensure 6 characters
     const hex = color.toString(16).padStart(6, "0");
     return `#${hex}`;
   }
 
   return "#16a34a";
 };
-import { Layout } from "../components/Layout";
 
-// 1. Infer exact GraphQL Node Type from generated Hook Return Type
 type Edge = NonNullable<
   NonNullable<
     ReturnType<typeof useEnrollemntInfoQuery>["data"]
@@ -60,17 +56,16 @@ interface StudentEnrollmentCardProps {
   onRecordPayment?: (enrollmentNode: CourseEnrollmentNode) => void;
 }
 
-// Route Component
 export const StudentEnrollmentCard: React.FC<StudentEnrollmentCardProps> = ({
   onRecordPayment,
 }) => {
-  // Extract route params matching path="/StudentEnrollmentCard/:groupId/:studentId"
+  const { t } = useTranslation();
+
   const { groupId, studentId } = useParams<{
     groupId: string;
     studentId: string;
   }>();
 
-  // Execute Apollo Query with Ent / GraphQL where input syntax
   const { data, loading, error } = useEnrollemntInfoQuery({
     variables: {
       where: {
@@ -93,7 +88,6 @@ export const StudentEnrollmentCard: React.FC<StudentEnrollmentCardProps> = ({
     skip: !groupId || !studentId,
     fetchPolicy: "cache-and-network",
   });
-  console.log(data);
 
   if (loading) {
     return (
@@ -107,7 +101,7 @@ export const StudentEnrollmentCard: React.FC<StudentEnrollmentCardProps> = ({
       >
         <Spinner size={32} color="primary" />
         <Text sx={{ fontSize: 1, color: "subtle" }}>
-          Loading enrollment details...
+          {t("groups.loadingDetails")}
         </Text>
       </Flex>
     );
@@ -128,7 +122,7 @@ export const StudentEnrollmentCard: React.FC<StudentEnrollmentCardProps> = ({
         <Flex sx={{ alignItems: "center", gap: 2, color: "danger", mb: 2 }}>
           <AlertTriangle size={20} />
           <Text sx={{ fontWeight: "bold", fontSize: 2 }}>
-            Error fetching enrollment
+            {t("groups.errorFetchingTitle")}
           </Text>
         </Flex>
         <Text sx={{ fontSize: 1, color: "text", mb: 3 }}>{error.message}</Text>
@@ -154,10 +148,11 @@ export const StudentEnrollmentCard: React.FC<StudentEnrollmentCardProps> = ({
       >
         <FileText size={32} style={{ opacity: 0.4 }} />
         <Text sx={{ fontSize: 2, fontWeight: "heading", mt: 2, color: "text" }}>
-          No Enrollment Found
+          {t("groups.noEnrollmentTitle")}
         </Text>
         <Text sx={{ fontSize: 1, color: "subtle", mt: 1 }}>
-          Student #{studentId} is not enrolled in Group #{groupId}.
+          {t("groups.studentLabel")} #{studentId} {t("groups.isNotEnrolledIn")}{" "}
+          {t("groups.groupLabel")} #{groupId}.
         </Text>
       </Card>
     );
@@ -173,14 +168,43 @@ export const StudentEnrollmentCard: React.FC<StudentEnrollmentCardProps> = ({
   );
 };
 
-// Presentational View Component
 const StudentEnrollmentView: React.FC<{
   enrollment: CourseEnrollmentNode;
   onRecordPayment?: (enrollmentNode: CourseEnrollmentNode) => void;
 }> = ({ enrollment, onRecordPayment }) => {
+  const { t, i18n } = useTranslation();
   const [activeTab, setActiveTab] = useState<"schedule" | "invoices">(
     "schedule"
   );
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  const formatDate = (value?: Date | string | number | null) => {
+    if (!value) return "";
+
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return "";
+
+    return `${pad(date.getDate())}-${pad(
+      date.getMonth() + 1
+    )}-${date.getFullYear()}`;
+  };
+
+  const formatWeekday = (value?: Date | string | number | null) => {
+    if (!value) return "";
+
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return "";
+
+    const locale =
+      i18n.language === "ar"
+        ? "ar-DZ"
+        : i18n.language === "fr"
+        ? "fr-FR"
+        : "en-US";
+
+    return date.toLocaleDateString(locale, { weekday: "long" });
+  };
 
   const {
     student,
@@ -192,7 +216,6 @@ const StudentEnrollmentView: React.FC<{
     endAt,
   } = enrollment;
 
-  // Financial Calculations
   const totalAmountDue =
     invoices?.reduce((acc, inv) => acc + (inv?.amountDue || 0), 0) || 0;
   const totalAmountPaid =
@@ -201,12 +224,12 @@ const StudentEnrollmentView: React.FC<{
 
   const getStatusBadge = () => {
     if (remainingBalance <= 0 && totalAmountDue > 0) {
-      return <Badge variant="success">Fully Paid</Badge>;
+      return <Badge variant="success">{t("groups.fullyPaid")}</Badge>;
     }
     if (totalAmountPaid > 0) {
-      return <Badge variant="warning">Partially Paid</Badge>;
+      return <Badge variant="warning">{t("groups.partiallyPaid")}</Badge>;
     }
-    return <Badge variant="danger">Pending Payment</Badge>;
+    return <Badge variant="danger">{t("groups.pendingPayment")}</Badge>;
   };
 
   return (
@@ -250,7 +273,8 @@ const StudentEnrollmentView: React.FC<{
                 {student?.firstName || ""} {student?.lastName || ""}
               </Text>
               <Text sx={{ fontSize: 0, color: "subtle" }}>
-                Group: <strong>{group?.name}</strong> • Billing:{" "}
+                {t("groups.groupLabel")}: <strong>{group?.name}</strong> •{" "}
+                {t("groups.billingLabel")}:{" "}
                 <strong style={{ textTransform: "capitalize" }}>
                   {group?.billingUnit}
                 </strong>
@@ -261,7 +285,9 @@ const StudentEnrollmentView: React.FC<{
           <Flex sx={{ alignItems: "center", gap: 2 }}>
             {getStatusBadge()}
             {discount ? (
-              <Badge variant="info">Discount: {discount}%</Badge>
+              <Badge variant="info">
+                {t("groups.discountLabel")}: {discount}%
+              </Badge>
             ) : null}
           </Flex>
         </Flex>
@@ -270,18 +296,22 @@ const StudentEnrollmentView: React.FC<{
       {/* 2. Key Summary Grid */}
       <Grid columns={[1, 3]} sx={{ p: 3, bg: "tableRowStripe", gap: 3 }}>
         <Box>
-          <Text sx={{ fontSize: 0, color: "subtle" }}>Enrollment Duration</Text>
+          <Text sx={{ fontSize: 0, color: "subtle" }}>
+            {t("groups.enrollmentDuration")}
+          </Text>
           <Flex sx={{ alignItems: "center", gap: 1, mt: 1 }}>
             <Calendar size={14} />
             <Text sx={{ fontSize: 1, fontWeight: "heading" }}>
-              {new Date(startAt).toLocaleDateString()} -{" "}
-              {endAt ? new Date(endAt).toLocaleDateString() : "Ongoing"}
+              {formatDate(startAt)} -{" "}
+              {endAt ? formatDate(endAt) : t("groups.ongoing")}
             </Text>
           </Flex>
         </Box>
 
         <Box>
-          <Text sx={{ fontSize: 0, color: "subtle" }}>Total Due / Paid</Text>
+          <Text sx={{ fontSize: 0, color: "subtle" }}>
+            {t("groups.totalDuePaid")}
+          </Text>
           <Text sx={{ fontSize: 1, fontWeight: "heading", color: "text" }}>
             ${totalAmountDue.toFixed(2)} /{" "}
             <span style={{ color: "var(--theme-ui-colors-success, #10B981)" }}>
@@ -291,7 +321,9 @@ const StudentEnrollmentView: React.FC<{
         </Box>
 
         <Box sx={{ textAlign: ["left", "right"] }}>
-          <Text sx={{ fontSize: 0, color: "subtle" }}>Remaining Balance</Text>
+          <Text sx={{ fontSize: 0, color: "subtle" }}>
+            {t("groups.remainingBalance")}
+          </Text>
           <Text
             sx={{
               fontSize: 2,
@@ -332,8 +364,8 @@ const StudentEnrollmentView: React.FC<{
           <Flex sx={{ alignItems: "center", gap: 2 }}>
             <Clock size={16} />
             {group?.billingUnit === "monthly"
-              ? "Monthly Payment Schedule"
-              : "Payment Plan"}
+              ? t("groups.monthlyPaymentSchedule")
+              : t("groups.paymentPlan")}
           </Flex>
         </Button>
 
@@ -354,7 +386,7 @@ const StudentEnrollmentView: React.FC<{
         >
           <Flex sx={{ alignItems: "center", gap: 2 }}>
             <Receipt size={16} />
-            Invoices & Receipts ({invoices?.length || 0})
+            {t("groups.invoicesAndReceipts")} ({invoices?.length || 0})
           </Flex>
         </Button>
       </Flex>
@@ -373,7 +405,7 @@ const StudentEnrollmentView: React.FC<{
                     color: "text",
                   }}
                 >
-                  Expected Monthly Due Dates
+                  {t("groups.expectedMonthlyDueDates")}
                 </Text>
                 {paymentPlans && paymentPlans.length > 0 ? (
                   paymentPlans.map((plan, idx) => {
@@ -410,21 +442,16 @@ const StudentEnrollmentView: React.FC<{
                               fontSize: 0,
                             }}
                           >
-                            M{plan?.monthIndex || idx + 1}
+                            {t("groups.monthPrefix")}
+                            {plan?.monthIndex || idx + 1}
                           </Box>
 
                           <Box>
                             <Text sx={{ fontSize: 1, fontWeight: "heading" }}>
-                              {dueDate.toLocaleDateString(undefined, {
-                                month: "long",
-                                day: "numeric",
-                                year: "numeric",
-                              })}
+                              {formatDate(dueDate)}
                             </Text>
                             <Text sx={{ fontSize: 0, color: "subtle" }}>
-                              {dueDate.toLocaleDateString(undefined, {
-                                weekday: "long",
-                              })}
+                              {formatWeekday(dueDate)}
                             </Text>
                           </Box>
                         </Flex>
@@ -436,11 +463,11 @@ const StudentEnrollmentView: React.FC<{
                           {isPastDue ? (
                             <Badge variant="danger">
                               <Flex sx={{ alignItems: "center", gap: 1 }}>
-                                <AlertCircle size={12} /> Overdue
+                                <AlertCircle size={12} /> {t("groups.overdue")}
                               </Flex>
                             </Badge>
                           ) : (
-                            <Badge variant="info">Upcoming</Badge>
+                            <Badge variant="info">{t("groups.upcoming")}</Badge>
                           )}
                         </Flex>
                       </Flex>
@@ -448,7 +475,7 @@ const StudentEnrollmentView: React.FC<{
                   })
                 ) : (
                   <Text sx={{ fontSize: 1, color: "subtle" }}>
-                    No specific monthly plan generated for this enrollment.
+                    {t("groups.noMonthlyPlan")}
                   </Text>
                 )}
               </Box>
@@ -463,9 +490,9 @@ const StudentEnrollmentView: React.FC<{
               >
                 <FileText size={24} style={{ opacity: 0.5 }} />
                 <Text sx={{ fontSize: 1, color: "subtle", mt: 1 }}>
-                  This group uses <strong>{group?.billingUnit}</strong> billing.
-                  Charges are calculated per session or hour rather than fixed
-                  monthly dates.
+                  {t("groups.nonMonthlyBillingNote")}{" "}
+                  <strong>{group?.billingUnit}</strong>{" "}
+                  {t("groups.billingSuffix")}
                 </Text>
               </Box>
             )}
@@ -509,7 +536,7 @@ const StudentEnrollmentView: React.FC<{
                           />
                         )}
                         <Text sx={{ fontSize: 1, fontWeight: "heading" }}>
-                          Invoice #{inv.id.slice(-6)}
+                          {t("groups.invoicePrefix")} #{inv.id.slice(-6)}
                         </Text>
                       </Flex>
 
@@ -536,7 +563,7 @@ const StudentEnrollmentView: React.FC<{
                             mb: 1,
                           }}
                         >
-                          Transactions
+                          {t("groups.transactionsLabel")}
                         </Text>
                         {inv.transactions.map((tx, tIdx) => {
                           if (!tx) return null;
@@ -551,9 +578,11 @@ const StudentEnrollmentView: React.FC<{
                               }}
                             >
                               <Text sx={{ color: "subtle" }}>
-                                {tx.note || "Payment received"}
+                                {tx.note || t("groups.paymentReceived")}
                                 {tx.cashier &&
-                                  ` (Cashier: ${tx.cashier.firstName})`}
+                                  ` (${t("groups.cashierLabel")}: ${
+                                    tx.cashier.firstName
+                                  })`}
                               </Text>
                               <Text
                                 sx={{
@@ -573,7 +602,7 @@ const StudentEnrollmentView: React.FC<{
               })
             ) : (
               <Text sx={{ fontSize: 1, color: "subtle" }}>
-                No invoices recorded yet.
+                {t("groups.noInvoicesRecorded")}
               </Text>
             )}
           </Box>
@@ -596,7 +625,7 @@ const StudentEnrollmentView: React.FC<{
             onClick={() => onRecordPayment(enrollment)}
             sx={{ display: "flex", alignItems: "center", gap: 2 }}
           >
-            <CreditCard size={16} /> Record Payment
+            <CreditCard size={16} /> {t("groups.recordPayment")}
           </Button>
         </Flex>
       )}

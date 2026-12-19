@@ -4,6 +4,9 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut,
+  sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset as firebaseConfirmPasswordReset,
 } from "firebase/auth";
 import { auth } from "../firebase";
 
@@ -45,10 +48,12 @@ interface AuthContextType {
   getToken: () => Promise<string | null>;
   logout: () => void;
   setUser: (user: User | null) => void;
+  sendPasswordReset: (email: string) => Promise<void>;
+  confirmPasswordReset: (oobCode: string, newPassword: string) => Promise<void>;
 }
 
 const fetchProfile = async (token: string): Promise<User> => {
-  const response = await fetch("http://62.171.141.151:8088/profile", {
+  const response = await fetch("http://localhost:8081/profile", {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -116,17 +121,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       // 1. طلب أول بدون forceRefresh لمعرفة الـ Profile
       let idToken = await userCredential.user.getIdToken();
+      console.log("id token ", idToken);
       // console.log("Bearer ", idToken);
-      const profileResponse = await fetch(
-        `http://62.171.141.151:8088/profile`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + idToken,
-          },
-        }
-      );
+      const profileResponse = await fetch(`http://localhost:8081/profile`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + idToken,
+        },
+      });
       // console.log(profileResponse);
       if (!profileResponse.ok) {
         throw new Error("Failed to fetch profile");
@@ -174,7 +177,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     localStorage.removeItem("authToken");
     setUser(null);
   }, []);
+  const sendPasswordReset = useCallback(async (email: string) => {
+    await sendPasswordResetEmail(auth, email.trim(), {
+      url: "https://samrahim.github.io/noor-erp-auth-redirect/",
+    });
+  }, []);
+  const confirmPasswordReset = useCallback(
+    async (oobCode: string, newPassword: string) => {
+      // Verify that the reset code is valid
+      await verifyPasswordResetCode(auth, oobCode);
 
+      // Update the password in Firebase
+      await firebaseConfirmPasswordReset(auth, oobCode, newPassword);
+    },
+    []
+  );
   const displayUser = user ? getDisplayUser(user) : null;
 
   return (
@@ -189,6 +206,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         getToken,
         logout,
         setUser,
+        sendPasswordReset,
+        confirmPasswordReset,
       }}
     >
       {children}

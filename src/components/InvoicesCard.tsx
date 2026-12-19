@@ -182,13 +182,13 @@ export default function RecentInvoicesCard({
                       display: "block",
                     }}
                   >
-                    {due.toFixed(2)} DA
+                    {due.toFixed(2)} EURO
                   </Text>
                   {!isPaid && (
                     <Text
                       sx={{ fontSize: 0, color: "danger", display: "block" }}
                     >
-                      Remaining: {(due - paid).toFixed(2)} DA
+                      Remaining: {(due - paid).toFixed(2)} EURO
                     </Text>
                   )}
                 </Box>
@@ -224,7 +224,7 @@ export default function RecentInvoicesCard({
               {t("dashboard.totalPaid")}:
             </Text>
             <Text sx={{ fontSize: 2, color: "success", fontWeight: "bold" }}>
-              {totalPaid.toFixed(2)} DA
+              {totalPaid.toFixed(2)} EURO
             </Text>
           </Flex>
           <Flex sx={{ gap: 2, alignItems: "center" }}>

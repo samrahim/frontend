@@ -1,6 +1,6 @@
 {
   "name": "school-app-desktop",
-  "version": "1.0.1",
+  "version": "1.0.4",
   "description": "School App - React + Electron Desktop Application",
   "author": {
     "name": "Samai Rahim",
@@ -16,7 +16,7 @@
     "build:linux": "npm run build && electron-builder --linux",
     "preview": "vite preview",
     "electron": "electron .",
-    "electron-dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "electron-dev": "concurrently \"vite\" \"wait-on http://localhost:5174 && electron .\"",
     "electron-build": "npm run build && electron-builder --win",
     "electron-build:linux": "npm run build && electron-builder --linux",
     "type-check": "tsc --noEmit",
@@ -92,6 +92,14 @@
   "build": {
     "appId": "com.school.app",
     "productName": "School App",
+    "protocols": [
+      {
+        "name": "Noor ERP",
+        "schemes": [
+          "noor-erp"
+        ]
+      }
+    ],
     "linux": {
       "target": [
         "AppImage",

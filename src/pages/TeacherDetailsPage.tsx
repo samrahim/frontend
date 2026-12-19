@@ -135,7 +135,9 @@ const TeacherDetailsPage: React.FC = () => {
       </Layout>
     );
 
-  if (error)
+  if (error) {
+    console.error(error, error.graphQLErrors, error.networkError);
+
     return (
       <Layout>
         <Text p={4} color="red">
@@ -143,6 +145,7 @@ const TeacherDetailsPage: React.FC = () => {
         </Text>
       </Layout>
     );
+  }
 
   if (!teacher)
     return (

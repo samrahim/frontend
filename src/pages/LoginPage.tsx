@@ -43,8 +43,24 @@ export function LoginPage() {
         formData.append("phone", phone);
         formData.append("address", address);
         formData.append("role", role);
-
-        const response = await fetch("/api/setup", {
+        console.log("Submitting setup data:", {
+          firstName,
+          lastName,
+          email,
+          phone,
+          address,
+          role,
+        });
+        //FIXME: PROD
+        // const response = await fetch("/api/setup", {
+        //   method: "POST",
+        //   headers: {
+        //     Authorization: `Bearer ${token}`,
+        //   },
+        //   body: formData,
+        // });
+        //FIXME:DEV
+        const response = await fetch("http://localhost:8081/setup", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -297,6 +313,7 @@ export function LoginPage() {
           {!isRegistering && (
             <Label
               as="a"
+              onClick={() => navigate("/forgot-password")}
               sx={{
                 color: "subtle",
                 textDecoration: "none",

@@ -1344,17 +1344,13 @@ export type CourseEnrollment = Node & {
   /** Timestamp when the entity was created. */
   createdAt?: Maybe<Scalars['Time']['output']>;
   creator: User;
-  /** Discount multiplier applied (1.0 = no discount, 0.5 = 50% off). */
-  discount: Scalars['Float']['output'];
   /** End date of the enrollment (when student leaves the group). */
   endAt?: Maybe<Scalars['Time']['output']>;
   group: Group;
   id: Scalars['ID']['output'];
-  invoices?: Maybe<Array<Invoice>>;
   linkedEnrollments?: Maybe<Array<Session>>;
   /** Additional notes about this enrollment. */
   note?: Maybe<Scalars['String']['output']>;
-  paymentPlans?: Maybe<Array<MonthlyPaymentPlan>>;
   /** Start date of the student's enrollment in the group. */
   startAt?: Maybe<Scalars['Time']['output']>;
   /** Whether the enrollment has been stopped. */
@@ -1426,15 +1422,6 @@ export type CourseEnrollmentWhereInput = {
   createdAtNEQ?: InputMaybe<Scalars['Time']['input']>;
   createdAtNotIn?: InputMaybe<Array<Scalars['Time']['input']>>;
   createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>;
-  /** discount field predicates */
-  discount?: InputMaybe<Scalars['Float']['input']>;
-  discountGT?: InputMaybe<Scalars['Float']['input']>;
-  discountGTE?: InputMaybe<Scalars['Float']['input']>;
-  discountIn?: InputMaybe<Array<Scalars['Float']['input']>>;
-  discountLT?: InputMaybe<Scalars['Float']['input']>;
-  discountLTE?: InputMaybe<Scalars['Float']['input']>;
-  discountNEQ?: InputMaybe<Scalars['Float']['input']>;
-  discountNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
   /** end_at field predicates */
   endAt?: InputMaybe<Scalars['Time']['input']>;
   endAtGT?: InputMaybe<Scalars['Time']['input']>;
@@ -1452,15 +1439,9 @@ export type CourseEnrollmentWhereInput = {
   /** group edge predicates */
   hasGroup?: InputMaybe<Scalars['Boolean']['input']>;
   hasGroupWith?: InputMaybe<Array<GroupWhereInput>>;
-  /** invoices edge predicates */
-  hasInvoices?: InputMaybe<Scalars['Boolean']['input']>;
-  hasInvoicesWith?: InputMaybe<Array<InvoiceWhereInput>>;
   /** linked_enrollments edge predicates */
   hasLinkedEnrollments?: InputMaybe<Scalars['Boolean']['input']>;
   hasLinkedEnrollmentsWith?: InputMaybe<Array<SessionWhereInput>>;
-  /** payment_plans edge predicates */
-  hasPaymentPlans?: InputMaybe<Scalars['Boolean']['input']>;
-  hasPaymentPlansWith?: InputMaybe<Array<MonthlyPaymentPlanWhereInput>>;
   /** stopped_by edge predicates */
   hasStoppedBy?: InputMaybe<Scalars['Boolean']['input']>;
   hasStoppedByWith?: InputMaybe<Array<UserWhereInput>>;
@@ -1746,16 +1727,12 @@ export type CreateCourseEnrollmentInput = {
   /** Timestamp when the entity was created. */
   createdAt?: InputMaybe<Scalars['Time']['input']>;
   creatorID: Scalars['ID']['input'];
-  /** Discount multiplier applied (1.0 = no discount, 0.5 = 50% off). */
-  discount?: InputMaybe<Scalars['Float']['input']>;
   /** End date of the enrollment (when student leaves the group). */
   endAt?: InputMaybe<Scalars['Time']['input']>;
   groupID: Scalars['ID']['input'];
-  invoiceIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   linkedEnrollmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** Additional notes about this enrollment. */
   note?: InputMaybe<Scalars['String']['input']>;
-  paymentPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** Start date of the student's enrollment in the group. */
   startAt?: InputMaybe<Scalars['Time']['input']>;
   /** Whether the enrollment has been stopped. */
@@ -1838,10 +1815,6 @@ export type CreateGradeInput = {
 export type CreateGroupInput = {
   academicYearID?: InputMaybe<Scalars['ID']['input']>;
   assignmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
-  /** Billing cycle timing: 'before' (prepayment) or 'after' (postpayment). */
-  billingCycle?: InputMaybe<GroupBillingCycle>;
-  /** Billing unit type: 'hour', 'session', or 'once'. */
-  billingUnit?: InputMaybe<GroupBillingUnit>;
   /** Whether to block students from modifying their enrollment. */
   blockStudents?: InputMaybe<Scalars['Boolean']['input']>;
   /** Color code for UI representation of the group. */
@@ -1850,23 +1823,13 @@ export type CreateGroupInput = {
   /** Timestamp when the entity was created. */
   createdAt?: InputMaybe<Scalars['Time']['input']>;
   creatorID: Scalars['ID']['input'];
-  /** Expected revenue for the group. */
-  expected: Scalars['Float']['input'];
   gradeID?: InputMaybe<Scalars['ID']['input']>;
   groupTypeID?: InputMaybe<Scalars['ID']['input']>;
-  /** Number of students scheduled per hour. */
-  hourlyVolume?: InputMaybe<Scalars['Int']['input']>;
-  /** Number of sessions/units required before generating an invoice. */
-  invoiceThreshold?: InputMaybe<Scalars['Int']['input']>;
   /** Unique name identifying the group. */
   name: Scalars['String']['input'];
-  /** Price charged per billing unit (hour, session, or once). */
-  pricePerUnit: Scalars['Float']['input'];
   scheduleIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** Start date of the group's active period. */
   startDate?: InputMaybe<Scalars['Time']['input']>;
-  /** Whether to track and generate billing for this group. */
-  trackBilling?: InputMaybe<Scalars['Boolean']['input']>;
   /** Timestamp of the last update to the entity. */
   updatedAt?: InputMaybe<Scalars['Time']['input']>;
 };
@@ -1939,6 +1902,7 @@ export type CreateInfoInput = {
   cateringServiceID?: InputMaybe<Scalars['ID']['input']>;
   /** currency format */
   currency?: InputMaybe<Scalars['String']['input']>;
+  defaultschoolfee?: InputMaybe<Scalars['Float']['input']>;
   /** email of school */
   email?: InputMaybe<Scalars['String']['input']>;
   holidayIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
@@ -1974,8 +1938,6 @@ export type CreateInvoiceInput = {
   amountPaid?: InputMaybe<Scalars['Float']['input']>;
   /** Timestamp when the invoice was created. */
   createdAt?: InputMaybe<Scalars['Time']['input']>;
-  enrollmentID?: InputMaybe<Scalars['ID']['input']>;
-  monthlyPlanID?: InputMaybe<Scalars['ID']['input']>;
   /** Date when the invoice was fully paid. */
   paidDate?: InputMaybe<Scalars['Time']['input']>;
   studentID: Scalars['ID']['input'];
@@ -2038,7 +2000,6 @@ export type CreateMonthlyPaymentPlanInput = {
   amount?: InputMaybe<Scalars['Float']['input']>;
   /** Date when the payment is due */
   dueDate?: InputMaybe<Scalars['String']['input']>;
-  enrollmentID: Scalars['ID']['input'];
   invoiceID?: InputMaybe<Scalars['ID']['input']>;
   /** 0-11 index for monthly plan tracking */
   monthIndex?: InputMaybe<Scalars['Int']['input']>;
@@ -2350,6 +2311,7 @@ export type CreateStudentInput = {
   /** Health-related notes or medical conditions to be aware of. */
   healthNote?: InputMaybe<Scalars['String']['input']>;
   hifdhsessionIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
+  invoiceID?: InputMaybe<Scalars['ID']['input']>;
   invoiceIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** Indicates whether the student is currently reported as sick. */
   isSick?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2587,6 +2549,7 @@ export type CreateTransactionsInput = {
   /** Optional notes or description for the transaction. */
   note?: InputMaybe<Scalars['String']['input']>;
   studentID?: InputMaybe<Scalars['ID']['input']>;
+  studentInvoiceID?: InputMaybe<Scalars['ID']['input']>;
   /** Transaction type: 'credit' (money in) or 'debit' (money out). */
   type: TransactionsType;
 };
@@ -3256,10 +3219,6 @@ export type Group = Node & {
   __typename?: 'Group';
   academicYear?: Maybe<AcademicYear>;
   assignments?: Maybe<Array<TeachingAssignment>>;
-  /** Billing cycle timing: 'before' (prepayment) or 'after' (postpayment). */
-  billingCycle: GroupBillingCycle;
-  /** Billing unit type: 'hour', 'session', or 'once'. */
-  billingUnit: GroupBillingUnit;
   /** Whether to block students from modifying their enrollment. */
   blockStudents: Scalars['Boolean']['output'];
   /** Color code for UI representation of the group. */
@@ -3269,43 +3228,19 @@ export type Group = Node & {
   createdAt?: Maybe<Scalars['Time']['output']>;
   creator: User;
   deposit: Scalars['Float']['output'];
-  /** Expected revenue for the group. */
-  expected: Scalars['Float']['output'];
   expectedTotal: Scalars['Float']['output'];
   grade?: Maybe<Grade>;
   groupType?: Maybe<GroupType>;
-  /** Number of students scheduled per hour. */
-  hourlyVolume?: Maybe<Scalars['Int']['output']>;
   id: Scalars['ID']['output'];
-  /** Number of sessions/units required before generating an invoice. */
-  invoiceThreshold: Scalars['Int']['output'];
   /** Unique name identifying the group. */
   name: Scalars['String']['output'];
-  /** Price charged per billing unit (hour, session, or once). */
-  pricePerUnit: Scalars['Float']['output'];
   rest: Scalars['Float']['output'];
   schedules?: Maybe<Array<Schedule>>;
   /** Start date of the group's active period. */
   startDate: Scalars['Time']['output'];
-  /** Whether to track and generate billing for this group. */
-  trackBilling: Scalars['Boolean']['output'];
   /** Timestamp of the last update to the entity. */
   updatedAt?: Maybe<Scalars['Time']['output']>;
 };
-
-/** GroupBillingCycle is enum for the field billing_cycle */
-export enum GroupBillingCycle {
-  After = 'after',
-  Before = 'before'
-}
-
-/** GroupBillingUnit is enum for the field billing_unit */
-export enum GroupBillingUnit {
-  Hour = 'hour',
-  Monthly = 'monthly',
-  Once = 'once',
-  Session = 'session'
-}
 
 /** A connection to a list of items. */
 export type GroupConnection = {
@@ -3339,8 +3274,6 @@ export type GroupOrder = {
 export enum GroupOrderField {
   CreatedAt = 'CREATED_AT',
   Name = 'NAME',
-  PaymentTime = 'PAYMENT_TIME',
-  Unit = 'UNIT',
   UpdatedAt = 'UPDATED_AT'
 }
 
@@ -3469,16 +3402,6 @@ export type GroupTypeWhereInput = {
  */
 export type GroupWhereInput = {
   and?: InputMaybe<Array<GroupWhereInput>>;
-  /** billing_cycle field predicates */
-  billingCycle?: InputMaybe<GroupBillingCycle>;
-  billingCycleIn?: InputMaybe<Array<GroupBillingCycle>>;
-  billingCycleNEQ?: InputMaybe<GroupBillingCycle>;
-  billingCycleNotIn?: InputMaybe<Array<GroupBillingCycle>>;
-  /** billing_unit field predicates */
-  billingUnit?: InputMaybe<GroupBillingUnit>;
-  billingUnitIn?: InputMaybe<Array<GroupBillingUnit>>;
-  billingUnitNEQ?: InputMaybe<GroupBillingUnit>;
-  billingUnitNotIn?: InputMaybe<Array<GroupBillingUnit>>;
   /** block_students field predicates */
   blockStudents?: InputMaybe<Scalars['Boolean']['input']>;
   blockStudentsNEQ?: InputMaybe<Scalars['Boolean']['input']>;
@@ -3504,15 +3427,6 @@ export type GroupWhereInput = {
   createdAtNEQ?: InputMaybe<Scalars['Time']['input']>;
   createdAtNotIn?: InputMaybe<Array<Scalars['Time']['input']>>;
   createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>;
-  /** expected field predicates */
-  expected?: InputMaybe<Scalars['Float']['input']>;
-  expectedGT?: InputMaybe<Scalars['Float']['input']>;
-  expectedGTE?: InputMaybe<Scalars['Float']['input']>;
-  expectedIn?: InputMaybe<Array<Scalars['Float']['input']>>;
-  expectedLT?: InputMaybe<Scalars['Float']['input']>;
-  expectedLTE?: InputMaybe<Scalars['Float']['input']>;
-  expectedNEQ?: InputMaybe<Scalars['Float']['input']>;
-  expectedNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
   /** academic_year edge predicates */
   hasAcademicYear?: InputMaybe<Scalars['Boolean']['input']>;
   hasAcademicYearWith?: InputMaybe<Array<AcademicYearWhereInput>>;
@@ -3534,17 +3448,6 @@ export type GroupWhereInput = {
   /** schedules edge predicates */
   hasSchedules?: InputMaybe<Scalars['Boolean']['input']>;
   hasSchedulesWith?: InputMaybe<Array<ScheduleWhereInput>>;
-  /** hourly_volume field predicates */
-  hourlyVolume?: InputMaybe<Scalars['Int']['input']>;
-  hourlyVolumeGT?: InputMaybe<Scalars['Int']['input']>;
-  hourlyVolumeGTE?: InputMaybe<Scalars['Int']['input']>;
-  hourlyVolumeIn?: InputMaybe<Array<Scalars['Int']['input']>>;
-  hourlyVolumeIsNil?: InputMaybe<Scalars['Boolean']['input']>;
-  hourlyVolumeLT?: InputMaybe<Scalars['Int']['input']>;
-  hourlyVolumeLTE?: InputMaybe<Scalars['Int']['input']>;
-  hourlyVolumeNEQ?: InputMaybe<Scalars['Int']['input']>;
-  hourlyVolumeNotIn?: InputMaybe<Array<Scalars['Int']['input']>>;
-  hourlyVolumeNotNil?: InputMaybe<Scalars['Boolean']['input']>;
   /** id field predicates */
   id?: InputMaybe<Scalars['ID']['input']>;
   idGT?: InputMaybe<Scalars['ID']['input']>;
@@ -3554,15 +3457,6 @@ export type GroupWhereInput = {
   idLTE?: InputMaybe<Scalars['ID']['input']>;
   idNEQ?: InputMaybe<Scalars['ID']['input']>;
   idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>;
-  /** invoice_threshold field predicates */
-  invoiceThreshold?: InputMaybe<Scalars['Int']['input']>;
-  invoiceThresholdGT?: InputMaybe<Scalars['Int']['input']>;
-  invoiceThresholdGTE?: InputMaybe<Scalars['Int']['input']>;
-  invoiceThresholdIn?: InputMaybe<Array<Scalars['Int']['input']>>;
-  invoiceThresholdLT?: InputMaybe<Scalars['Int']['input']>;
-  invoiceThresholdLTE?: InputMaybe<Scalars['Int']['input']>;
-  invoiceThresholdNEQ?: InputMaybe<Scalars['Int']['input']>;
-  invoiceThresholdNotIn?: InputMaybe<Array<Scalars['Int']['input']>>;
   /** name field predicates */
   name?: InputMaybe<Scalars['String']['input']>;
   nameContains?: InputMaybe<Scalars['String']['input']>;
@@ -3579,15 +3473,6 @@ export type GroupWhereInput = {
   nameNotIn?: InputMaybe<Array<Scalars['String']['input']>>;
   not?: InputMaybe<GroupWhereInput>;
   or?: InputMaybe<Array<GroupWhereInput>>;
-  /** price_per_unit field predicates */
-  pricePerUnit?: InputMaybe<Scalars['Float']['input']>;
-  pricePerUnitGT?: InputMaybe<Scalars['Float']['input']>;
-  pricePerUnitGTE?: InputMaybe<Scalars['Float']['input']>;
-  pricePerUnitIn?: InputMaybe<Array<Scalars['Float']['input']>>;
-  pricePerUnitLT?: InputMaybe<Scalars['Float']['input']>;
-  pricePerUnitLTE?: InputMaybe<Scalars['Float']['input']>;
-  pricePerUnitNEQ?: InputMaybe<Scalars['Float']['input']>;
-  pricePerUnitNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
   /** start_date field predicates */
   startDate?: InputMaybe<Scalars['Time']['input']>;
   startDateGT?: InputMaybe<Scalars['Time']['input']>;
@@ -3597,9 +3482,6 @@ export type GroupWhereInput = {
   startDateLTE?: InputMaybe<Scalars['Time']['input']>;
   startDateNEQ?: InputMaybe<Scalars['Time']['input']>;
   startDateNotIn?: InputMaybe<Array<Scalars['Time']['input']>>;
-  /** track_billing field predicates */
-  trackBilling?: InputMaybe<Scalars['Boolean']['input']>;
-  trackBillingNEQ?: InputMaybe<Scalars['Boolean']['input']>;
   /** updated_at field predicates */
   updatedAt?: InputMaybe<Scalars['Time']['input']>;
   updatedAtGT?: InputMaybe<Scalars['Time']['input']>;
@@ -3919,6 +3801,7 @@ export type Info = Node & {
   cateringService?: Maybe<CateringService>;
   /** currency format */
   currency: Scalars['String']['output'];
+  defaultschoolfee: Scalars['Float']['output'];
   /** email of school */
   email: Scalars['String']['output'];
   holidays?: Maybe<Array<Holiday>>;
@@ -4001,6 +3884,15 @@ export type InfoWhereInput = {
   currencyLTE?: InputMaybe<Scalars['String']['input']>;
   currencyNEQ?: InputMaybe<Scalars['String']['input']>;
   currencyNotIn?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** defaultSchoolFee field predicates */
+  defaultschoolfee?: InputMaybe<Scalars['Float']['input']>;
+  defaultschoolfeeGT?: InputMaybe<Scalars['Float']['input']>;
+  defaultschoolfeeGTE?: InputMaybe<Scalars['Float']['input']>;
+  defaultschoolfeeIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  defaultschoolfeeLT?: InputMaybe<Scalars['Float']['input']>;
+  defaultschoolfeeLTE?: InputMaybe<Scalars['Float']['input']>;
+  defaultschoolfeeNEQ?: InputMaybe<Scalars['Float']['input']>;
+  defaultschoolfeeNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
   /** email field predicates */
   email?: InputMaybe<Scalars['String']['input']>;
   emailContains?: InputMaybe<Scalars['String']['input']>;
@@ -4140,9 +4032,7 @@ export type Invoice = Node & {
   amountPaid?: Maybe<Scalars['Float']['output']>;
   /** Timestamp when the invoice was created. */
   createdAt: Scalars['Time']['output'];
-  enrollment?: Maybe<CourseEnrollment>;
   id: Scalars['ID']['output'];
-  monthlyPlan?: Maybe<MonthlyPaymentPlan>;
   /** Date when the invoice was fully paid. */
   paidDate?: Maybe<Scalars['Time']['output']>;
   student: Student;
@@ -4167,6 +4057,11 @@ export type InvoiceEdge = {
   cursor: Scalars['Cursor']['output'];
   /** The item at the end of the edge. */
   node?: Maybe<Invoice>;
+};
+
+export type InvoicePricingInput = {
+  amount?: InputMaybe<Scalars['Float']['input']>;
+  discountPercent?: InputMaybe<Scalars['Float']['input']>;
 };
 
 /**
@@ -4204,12 +4099,6 @@ export type InvoiceWhereInput = {
   createdAtLTE?: InputMaybe<Scalars['Time']['input']>;
   createdAtNEQ?: InputMaybe<Scalars['Time']['input']>;
   createdAtNotIn?: InputMaybe<Array<Scalars['Time']['input']>>;
-  /** enrollment edge predicates */
-  hasEnrollment?: InputMaybe<Scalars['Boolean']['input']>;
-  hasEnrollmentWith?: InputMaybe<Array<CourseEnrollmentWhereInput>>;
-  /** monthly_plan edge predicates */
-  hasMonthlyPlan?: InputMaybe<Scalars['Boolean']['input']>;
-  hasMonthlyPlanWith?: InputMaybe<Array<MonthlyPaymentPlanWhereInput>>;
   /** student edge predicates */
   hasStudent?: InputMaybe<Scalars['Boolean']['input']>;
   hasStudentWith?: InputMaybe<Array<StudentWhereInput>>;
@@ -4579,7 +4468,6 @@ export type MonthlyPaymentPlan = Node & {
   amount?: Maybe<Scalars['Float']['output']>;
   /** Date when the payment is due */
   dueDate: Scalars['String']['output'];
-  enrollment: CourseEnrollment;
   id: Scalars['ID']['output'];
   invoice?: Maybe<Invoice>;
   /** 0-11 index for monthly plan tracking */
@@ -4641,9 +4529,6 @@ export type MonthlyPaymentPlanWhereInput = {
   dueDateLTE?: InputMaybe<Scalars['String']['input']>;
   dueDateNEQ?: InputMaybe<Scalars['String']['input']>;
   dueDateNotIn?: InputMaybe<Array<Scalars['String']['input']>>;
-  /** enrollment edge predicates */
-  hasEnrollment?: InputMaybe<Scalars['Boolean']['input']>;
-  hasEnrollmentWith?: InputMaybe<Array<CourseEnrollmentWhereInput>>;
   /** invoice edge predicates */
   hasInvoice?: InputMaybe<Scalars['Boolean']['input']>;
   hasInvoiceWith?: InputMaybe<Array<InvoiceWhereInput>>;
@@ -4703,6 +4588,7 @@ export type Mutation = {
   addFamilyMember: FamilyMember;
   addStops: Route;
   addSubjectWithTeacherToGroup: Scalars['Boolean']['output'];
+  adminResetTeacherPassword: Scalars['Boolean']['output'];
   assignTeacherToGroup: TeachingAssignment;
   banStudent: Student;
   banUser: User;
@@ -4778,6 +4664,7 @@ export type Mutation = {
   importTeachers: Scalars['Boolean']['output'];
   markMessageDelivered: Message;
   markMessagesSeen: Array<Message>;
+  payInvoice: Transactions;
   replaceSessionTeacher: Session;
   replaceTeacherAssignment: TeachingAssignment;
   rescheduleExam: Scalars['Boolean']['output'];
@@ -4814,6 +4701,7 @@ export type Mutation = {
   updateHifdh: Hifdh;
   updateHolidays: Array<Holiday>;
   updateInfo: Info;
+  updateInvoicePricing: StudentInvoice;
   updateNote: Note;
   updateNotes: Array<Note>;
   updateNotificationSettings: NotificationSettings;
@@ -4871,6 +4759,12 @@ export type MutationAddStopsArgs = {
 
 export type MutationAddSubjectWithTeacherToGroupArgs = {
   input: AddSubjectWithTeacherToGroupInput;
+};
+
+
+export type MutationAdminResetTeacherPasswordArgs = {
+  newPassword: Scalars['String']['input'];
+  teacherId: Scalars['ID']['input'];
 };
 
 
@@ -5037,6 +4931,7 @@ export type MutationCreateStudentArgs = {
   file?: InputMaybe<Scalars['Upload']['input']>;
   input: CreateStudentInput;
   parentInput?: InputMaybe<CreateParentInput>;
+  pricing?: InputMaybe<InvoicePricingInput>;
   withCatering?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
@@ -5059,6 +4954,7 @@ export type MutationCreateTagArgs = {
 export type MutationCreateTeacherArgs = {
   file?: InputMaybe<Scalars['Upload']['input']>;
   input: CreateTeacherInput;
+  password?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -5242,6 +5138,13 @@ export type MutationMarkMessageDeliveredArgs = {
 export type MutationMarkMessagesSeenArgs = {
   room: Scalars['String']['input'];
   upTo: Scalars['Time']['input'];
+};
+
+
+export type MutationPayInvoiceArgs = {
+  amount: Scalars['Float']['input'];
+  note?: InputMaybe<Scalars['String']['input']>;
+  studentID: Scalars['ID']['input'];
 };
 
 
@@ -5439,6 +5342,12 @@ export type MutationUpdateInfoArgs = {
   file?: InputMaybe<Scalars['Upload']['input']>;
   id: Scalars['ID']['input'];
   input: UpdateInfoInput;
+};
+
+
+export type MutationUpdateInvoicePricingArgs = {
+  pricing: InvoicePricingInput;
+  studentID: Scalars['ID']['input'];
 };
 
 
@@ -6397,6 +6306,7 @@ export type Query = {
   stops: StopConnection;
   studentDisponibilities: StudentDisponibilityConnection;
   studentHifdh: Array<Hifdh>;
+  studentInvoice?: Maybe<StudentInvoice>;
   studentRecitation: Array<Recitation>;
   students: StudentConnection;
   studentsPagination?: Maybe<Array<Maybe<Student>>>;
@@ -6848,6 +6758,11 @@ export type QueryStudentDisponibilitiesArgs = {
 
 
 export type QueryStudentHifdhArgs = {
+  studentID: Scalars['ID']['input'];
+};
+
+
+export type QueryStudentInvoiceArgs = {
   studentID: Scalars['ID']['input'];
 };
 
@@ -7941,6 +7856,7 @@ export type Student = Node & {
   healthNote?: Maybe<Scalars['String']['output']>;
   hifdhsessions?: Maybe<Array<Hifdh>>;
   id: Scalars['ID']['output'];
+  invoice?: Maybe<StudentInvoice>;
   invoices?: Maybe<Array<Invoice>>;
   /** Indicates whether the student is currently reported as sick. */
   isSick: Scalars['Boolean']['output'];
@@ -8095,6 +8011,105 @@ export type StudentGroupPayment = {
   paid: Scalars['Float']['output'];
   rest: Scalars['Float']['output'];
   unPaid: Scalars['Float']['output'];
+};
+
+export type StudentInvoice = Node & {
+  __typename?: 'StudentInvoice';
+  amount: Scalars['Float']['output'];
+  baseAmount: Scalars['Float']['output'];
+  createdAt: Scalars['Time']['output'];
+  discountPercent?: Maybe<Scalars['Float']['output']>;
+  id: Scalars['ID']['output'];
+  paidAmount: Scalars['Float']['output'];
+  remaining: Scalars['Float']['output'];
+  status: StudentInvoiceStatus;
+  student: Student;
+  transactions?: Maybe<Array<Transactions>>;
+};
+
+/** StudentInvoiceStatus is enum for the field status */
+export enum StudentInvoiceStatus {
+  Cancelled = 'cancelled',
+  Paid = 'paid',
+  PartiallyPaid = 'partially_paid',
+  Unpaid = 'unpaid'
+}
+
+/**
+ * StudentInvoiceWhereInput is used for filtering StudentInvoice objects.
+ * Input was generated by ent.
+ */
+export type StudentInvoiceWhereInput = {
+  /** amount field predicates */
+  amount?: InputMaybe<Scalars['Float']['input']>;
+  amountGT?: InputMaybe<Scalars['Float']['input']>;
+  amountGTE?: InputMaybe<Scalars['Float']['input']>;
+  amountIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  amountLT?: InputMaybe<Scalars['Float']['input']>;
+  amountLTE?: InputMaybe<Scalars['Float']['input']>;
+  amountNEQ?: InputMaybe<Scalars['Float']['input']>;
+  amountNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  and?: InputMaybe<Array<StudentInvoiceWhereInput>>;
+  /** base_amount field predicates */
+  baseAmount?: InputMaybe<Scalars['Float']['input']>;
+  baseAmountGT?: InputMaybe<Scalars['Float']['input']>;
+  baseAmountGTE?: InputMaybe<Scalars['Float']['input']>;
+  baseAmountIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  baseAmountLT?: InputMaybe<Scalars['Float']['input']>;
+  baseAmountLTE?: InputMaybe<Scalars['Float']['input']>;
+  baseAmountNEQ?: InputMaybe<Scalars['Float']['input']>;
+  baseAmountNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>;
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>;
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>;
+  createdAtIn?: InputMaybe<Array<Scalars['Time']['input']>>;
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>;
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>;
+  createdAtNEQ?: InputMaybe<Scalars['Time']['input']>;
+  createdAtNotIn?: InputMaybe<Array<Scalars['Time']['input']>>;
+  /** discount_percent field predicates */
+  discountPercent?: InputMaybe<Scalars['Float']['input']>;
+  discountPercentGT?: InputMaybe<Scalars['Float']['input']>;
+  discountPercentGTE?: InputMaybe<Scalars['Float']['input']>;
+  discountPercentIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  discountPercentIsNil?: InputMaybe<Scalars['Boolean']['input']>;
+  discountPercentLT?: InputMaybe<Scalars['Float']['input']>;
+  discountPercentLTE?: InputMaybe<Scalars['Float']['input']>;
+  discountPercentNEQ?: InputMaybe<Scalars['Float']['input']>;
+  discountPercentNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  discountPercentNotNil?: InputMaybe<Scalars['Boolean']['input']>;
+  /** student edge predicates */
+  hasStudent?: InputMaybe<Scalars['Boolean']['input']>;
+  hasStudentWith?: InputMaybe<Array<StudentWhereInput>>;
+  /** transactions edge predicates */
+  hasTransactions?: InputMaybe<Scalars['Boolean']['input']>;
+  hasTransactionsWith?: InputMaybe<Array<TransactionsWhereInput>>;
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>;
+  idGT?: InputMaybe<Scalars['ID']['input']>;
+  idGTE?: InputMaybe<Scalars['ID']['input']>;
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>;
+  idLT?: InputMaybe<Scalars['ID']['input']>;
+  idLTE?: InputMaybe<Scalars['ID']['input']>;
+  idNEQ?: InputMaybe<Scalars['ID']['input']>;
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>;
+  not?: InputMaybe<StudentInvoiceWhereInput>;
+  or?: InputMaybe<Array<StudentInvoiceWhereInput>>;
+  /** paid_amount field predicates */
+  paidAmount?: InputMaybe<Scalars['Float']['input']>;
+  paidAmountGT?: InputMaybe<Scalars['Float']['input']>;
+  paidAmountGTE?: InputMaybe<Scalars['Float']['input']>;
+  paidAmountIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  paidAmountLT?: InputMaybe<Scalars['Float']['input']>;
+  paidAmountLTE?: InputMaybe<Scalars['Float']['input']>;
+  paidAmountNEQ?: InputMaybe<Scalars['Float']['input']>;
+  paidAmountNotIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+  /** status field predicates */
+  status?: InputMaybe<StudentInvoiceStatus>;
+  statusIn?: InputMaybe<Array<StudentInvoiceStatus>>;
+  statusNEQ?: InputMaybe<StudentInvoiceStatus>;
+  statusNotIn?: InputMaybe<Array<StudentInvoiceStatus>>;
 };
 
 /** StudentLevel is enum for the field level */
@@ -8291,6 +8306,9 @@ export type StudentWhereInput = {
   /** hifdhSessions edge predicates */
   hasHifdhSessions?: InputMaybe<Scalars['Boolean']['input']>;
   hasHifdhSessionsWith?: InputMaybe<Array<HifdhWhereInput>>;
+  /** invoice edge predicates */
+  hasInvoice?: InputMaybe<Scalars['Boolean']['input']>;
+  hasInvoiceWith?: InputMaybe<Array<StudentInvoiceWhereInput>>;
   /** invoices edge predicates */
   hasInvoices?: InputMaybe<Scalars['Boolean']['input']>;
   hasInvoicesWith?: InputMaybe<Array<InvoiceWhereInput>>;
@@ -8869,6 +8887,7 @@ export type Teacher = Node & {
   firstName: Scalars['String']['output'];
   /** The person's gender (MALE or FEMALE). */
   gender?: Maybe<TeacherGender>;
+  hasPassword: Scalars['Boolean']['output'];
   hifdhevaluations?: Maybe<Array<Hifdh>>;
   id: Scalars['ID']['output'];
   /** Timestamp of the teacher's last login. */
@@ -8876,6 +8895,8 @@ export type Teacher = Node & {
   /** The person's last name. */
   lastName: Scalars['String']['output'];
   observations?: Maybe<Array<Observation>>;
+  /** Timestamp of the last password change. */
+  passwordChangedAt?: Maybe<Scalars['Time']['output']>;
   /** Teacher payment amount according to the payment type. */
   paymentAmount: Scalars['Float']['output'];
   /** First payroll date. Used to know which weeks count for BIWEEKLY. */
@@ -9710,6 +9731,17 @@ export type TeacherWhereInput = {
   lastNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>;
   not?: InputMaybe<TeacherWhereInput>;
   or?: InputMaybe<Array<TeacherWhereInput>>;
+  /** password_changed_at field predicates */
+  passwordChangedAt?: InputMaybe<Scalars['Time']['input']>;
+  passwordChangedAtGT?: InputMaybe<Scalars['Time']['input']>;
+  passwordChangedAtGTE?: InputMaybe<Scalars['Time']['input']>;
+  passwordChangedAtIn?: InputMaybe<Array<Scalars['Time']['input']>>;
+  passwordChangedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>;
+  passwordChangedAtLT?: InputMaybe<Scalars['Time']['input']>;
+  passwordChangedAtLTE?: InputMaybe<Scalars['Time']['input']>;
+  passwordChangedAtNEQ?: InputMaybe<Scalars['Time']['input']>;
+  passwordChangedAtNotIn?: InputMaybe<Array<Scalars['Time']['input']>>;
+  passwordChangedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>;
   /** payment_amount field predicates */
   paymentAmount?: InputMaybe<Scalars['Float']['input']>;
   paymentAmountGT?: InputMaybe<Scalars['Float']['input']>;
@@ -10161,6 +10193,7 @@ export type Transactions = Node & {
   /** Optional notes or description for the transaction. */
   note?: Maybe<Scalars['String']['output']>;
   student?: Maybe<Student>;
+  studentInvoice?: Maybe<StudentInvoice>;
   /** Transaction type: 'credit' (money in) or 'debit' (money out). */
   type: TransactionsType;
 };
@@ -10236,6 +10269,9 @@ export type TransactionsWhereInput = {
   hasInvoiceWith?: InputMaybe<Array<InvoiceWhereInput>>;
   /** student edge predicates */
   hasStudent?: InputMaybe<Scalars['Boolean']['input']>;
+  /** student_invoice edge predicates */
+  hasStudentInvoice?: InputMaybe<Scalars['Boolean']['input']>;
+  hasStudentInvoiceWith?: InputMaybe<Array<StudentInvoiceWhereInput>>;
   hasStudentWith?: InputMaybe<Array<StudentWhereInput>>;
   /** id field predicates */
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10735,14 +10771,10 @@ export type UpdateClassRoomInput = {
  * Input was generated by ent.
  */
 export type UpdateCourseEnrollmentInput = {
-  addInvoiceIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   addLinkedEnrollmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
-  addPaymentPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   clearEndAt?: InputMaybe<Scalars['Boolean']['input']>;
-  clearInvoices?: InputMaybe<Scalars['Boolean']['input']>;
   clearLinkedEnrollments?: InputMaybe<Scalars['Boolean']['input']>;
   clearNote?: InputMaybe<Scalars['Boolean']['input']>;
-  clearPaymentPlans?: InputMaybe<Scalars['Boolean']['input']>;
   clearStartAt?: InputMaybe<Scalars['Boolean']['input']>;
   clearStopped?: InputMaybe<Scalars['Boolean']['input']>;
   clearStoppedBy?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10755,9 +10787,7 @@ export type UpdateCourseEnrollmentInput = {
   groupID?: InputMaybe<Scalars['ID']['input']>;
   /** Additional notes about this enrollment. */
   note?: InputMaybe<Scalars['String']['input']>;
-  removeInvoiceIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   removeLinkedEnrollmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
-  removePaymentPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** Start date of the student's enrollment in the group. */
   startAt?: InputMaybe<Scalars['Time']['input']>;
   /** Whether the enrollment has been stopped. */
@@ -10852,18 +10882,13 @@ export type UpdateGroupInput = {
   clearCourse?: InputMaybe<Scalars['Boolean']['input']>;
   clearGrade?: InputMaybe<Scalars['Boolean']['input']>;
   clearGroupType?: InputMaybe<Scalars['Boolean']['input']>;
-  clearHourlyVolume?: InputMaybe<Scalars['Boolean']['input']>;
   clearSchedules?: InputMaybe<Scalars['Boolean']['input']>;
   clearUpdatedAt?: InputMaybe<Scalars['Boolean']['input']>;
   /** Color code for UI representation of the group. */
   color?: InputMaybe<Scalars['Int']['input']>;
   creatorID?: InputMaybe<Scalars['ID']['input']>;
-  /** Expected revenue for the group. */
-  expected?: InputMaybe<Scalars['Float']['input']>;
   gradeID?: InputMaybe<Scalars['ID']['input']>;
   groupTypeID?: InputMaybe<Scalars['ID']['input']>;
-  /** Number of students scheduled per hour. */
-  hourlyVolume?: InputMaybe<Scalars['Int']['input']>;
   /** Unique name identifying the group. */
   name?: InputMaybe<Scalars['String']['input']>;
   removeAssignmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
@@ -10871,8 +10896,6 @@ export type UpdateGroupInput = {
   removeScheduleIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   /** Start date of the group's active period. */
   startDate?: InputMaybe<Scalars['Time']['input']>;
-  /** Whether to track and generate billing for this group. */
-  trackBilling?: InputMaybe<Scalars['Boolean']['input']>;
   /** Timestamp of the last update to the entity. */
   updatedAt?: InputMaybe<Scalars['Time']['input']>;
 };
@@ -10959,6 +10982,7 @@ export type UpdateInfoInput = {
   clearWebsite?: InputMaybe<Scalars['Boolean']['input']>;
   /** currency format */
   currency?: InputMaybe<Scalars['String']['input']>;
+  defaultschoolfee?: InputMaybe<Scalars['Float']['input']>;
   /** email of school */
   email?: InputMaybe<Scalars['String']['input']>;
   /** logo of school */
@@ -10994,12 +11018,8 @@ export type UpdateInvoiceInput = {
   /** Amount paid so far towards this invoice. */
   amountPaid?: InputMaybe<Scalars['Float']['input']>;
   clearAmountPaid?: InputMaybe<Scalars['Boolean']['input']>;
-  clearEnrollment?: InputMaybe<Scalars['Boolean']['input']>;
-  clearMonthlyPlan?: InputMaybe<Scalars['Boolean']['input']>;
   clearPaidDate?: InputMaybe<Scalars['Boolean']['input']>;
   clearTransactions?: InputMaybe<Scalars['Boolean']['input']>;
-  enrollmentID?: InputMaybe<Scalars['ID']['input']>;
-  monthlyPlanID?: InputMaybe<Scalars['ID']['input']>;
   /** Date when the invoice was fully paid. */
   paidDate?: InputMaybe<Scalars['Time']['input']>;
   removeTransactionIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
@@ -11077,7 +11097,6 @@ export type UpdateMonthlyPaymentPlanInput = {
   clearPaidAt?: InputMaybe<Scalars['Boolean']['input']>;
   /** Date when the payment is due */
   dueDate?: InputMaybe<Scalars['String']['input']>;
-  enrollmentID?: InputMaybe<Scalars['ID']['input']>;
   invoiceID?: InputMaybe<Scalars['ID']['input']>;
   /** 0-11 index for monthly plan tracking */
   monthIndex?: InputMaybe<Scalars['Int']['input']>;
@@ -11435,6 +11454,7 @@ export type UpdateStudentInput = {
   clearGender?: InputMaybe<Scalars['Boolean']['input']>;
   clearHealthNote?: InputMaybe<Scalars['Boolean']['input']>;
   clearHifdhSessions?: InputMaybe<Scalars['Boolean']['input']>;
+  clearInvoice?: InputMaybe<Scalars['Boolean']['input']>;
   clearInvoices?: InputMaybe<Scalars['Boolean']['input']>;
   clearLat?: InputMaybe<Scalars['Boolean']['input']>;
   clearLevel?: InputMaybe<Scalars['Boolean']['input']>;
@@ -11466,6 +11486,7 @@ export type UpdateStudentInput = {
   gender?: InputMaybe<StudentGender>;
   /** Health-related notes or medical conditions to be aware of. */
   healthNote?: InputMaybe<Scalars['String']['input']>;
+  invoiceID?: InputMaybe<Scalars['ID']['input']>;
   /** Indicates whether the student is currently reported as sick. */
   isSick?: InputMaybe<Scalars['Boolean']['input']>;
   /** The person's last name. */
@@ -11762,10 +11783,12 @@ export type UpdateTransactionsInput = {
   clearInvoice?: InputMaybe<Scalars['Boolean']['input']>;
   clearNote?: InputMaybe<Scalars['Boolean']['input']>;
   clearStudent?: InputMaybe<Scalars['Boolean']['input']>;
+  clearStudentInvoice?: InputMaybe<Scalars['Boolean']['input']>;
   /** Optional notes or description for the transaction. */
   note?: InputMaybe<Scalars['String']['input']>;
   removeInvoiceIDs?: InputMaybe<Array<Scalars['ID']['input']>>;
   studentID?: InputMaybe<Scalars['ID']['input']>;
+  studentInvoiceID?: InputMaybe<Scalars['ID']['input']>;
 };
 
 /**
@@ -12836,7 +12859,7 @@ export type StudentAdditionalInfoFragment = { __typename?: 'Student', id: string
 
 export type TeacherFieldsFragment = { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null, phone: string, picture?: string | null, gender?: TeacherGender | null, paymentAmount: number, createdAt?: any | null, paymentType: TeacherPaymentType, paymentFrequency: TeacherPaymentFrequency, paymentWeekday?: TeacherPaymentWeekday | null, paymentAnchorDate?: any | null, creator?: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } | null };
 
-export type GroupBasicInfoFragment = { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } };
+export type GroupBasicInfoFragment = { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } };
 
 export type CourseEnrollmentFieldsFragment = { __typename?: 'CourseEnrollment', id: string, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null };
 
@@ -12883,26 +12906,26 @@ export type GroupsTableQueryVariables = Exact<{
 }>;
 
 
-export type GroupsTableQuery = { __typename?: 'Query', groupsTable?: { __typename?: 'GroupConnection', totalCount?: number, edges?: Array<{ __typename?: 'GroupEdge', node?: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null } | null> | null } | null };
+export type GroupsTableQuery = { __typename?: 'Query', groupsTable?: { __typename?: 'GroupConnection', totalCount?: number, edges?: Array<{ __typename?: 'GroupEdge', node?: { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null } | null> | null } | null };
 
 export type GetGroupsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetGroupsQuery = { __typename?: 'Query', groups: { __typename?: 'GroupConnection', edges?: Array<{ __typename?: 'GroupEdge', node?: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null } | null> | null } };
+export type GetGroupsQuery = { __typename?: 'Query', groups: { __typename?: 'GroupConnection', edges?: Array<{ __typename?: 'GroupEdge', node?: { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null } | null> | null } };
 
 export type GetGroupDetailsQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetGroupDetailsQuery = { __typename?: 'Query', groupDetails: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
+export type GetGroupDetailsQuery = { __typename?: 'Query', groupDetails: { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
 
 export type GetGroupDetailsCompleteQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetGroupDetailsCompleteQuery = { __typename?: 'Query', groupDetails: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, color?: number | null, blockStudents: boolean, trackBilling: boolean, invoiceThreshold: number, hourlyVolume?: number | null, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null }, academicYear?: { __typename?: 'AcademicYear', id: string, name: string, isActive: boolean } | null, grade?: { __typename?: 'Grade', id: string, name: string } | null, groupType?: { __typename?: 'GroupType', id: string, label: string } | null, course?: Array<{ __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, discount: number, note?: string | null, stoppedReason?: string | null, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string, email?: string | null } | null }> | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, isReplacement: boolean, stoppedAt?: any | null, trackInvoices: boolean, teacher?: { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } | null, subject: { __typename?: 'Subject', id: string, name: string }, schedules?: Array<{ __typename?: 'Schedule', id: string, rrule: string, startTime?: any | null, endTime?: any | null, room?: { __typename?: 'ClassRoom', name: string, id: string } | null }> | null, stoppedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null } };
+export type GetGroupDetailsCompleteQuery = { __typename?: 'Query', groupDetails: { __typename?: 'Group', id: string, name: string, color?: number | null, blockStudents: boolean, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null }, academicYear?: { __typename?: 'AcademicYear', id: string, name: string, isActive: boolean } | null, grade?: { __typename?: 'Grade', id: string, name: string } | null, groupType?: { __typename?: 'GroupType', id: string, label: string } | null, course?: Array<{ __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, note?: string | null, stoppedReason?: string | null, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string, email?: string | null } | null }> | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, isReplacement: boolean, stoppedAt?: any | null, teacher?: { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } | null, subject: { __typename?: 'Subject', id: string, name: string }, schedules?: Array<{ __typename?: 'Schedule', id: string, rrule: string, startTime?: any | null, endTime?: any | null, room?: { __typename?: 'ClassRoom', name: string, id: string } | null }> | null, stoppedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null } };
 
 export type CreateGroupMutationVariables = Exact<{
   input: CreateGroupInput;
@@ -12911,7 +12934,7 @@ export type CreateGroupMutationVariables = Exact<{
 }>;
 
 
-export type CreateGroupMutation = { __typename?: 'Mutation', createGroup: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
+export type CreateGroupMutation = { __typename?: 'Mutation', createGroup: { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
 
 export type AddSubjectWithTeacherToGroupMutationVariables = Exact<{
   input: AddSubjectWithTeacherToGroupInput;
@@ -12926,7 +12949,7 @@ export type UpdateGroupMutationVariables = Exact<{
 }>;
 
 
-export type UpdateGroupMutation = { __typename?: 'Mutation', updateGroup: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
+export type UpdateGroupMutation = { __typename?: 'Mutation', updateGroup: { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
 
 export type EditTeacherAssignmentMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -12960,7 +12983,7 @@ export type CreateBulkCourseEnrollmentsMutationVariables = Exact<{
 }>;
 
 
-export type CreateBulkCourseEnrollmentsMutation = { __typename?: 'Mutation', createBulkCourseEnrollments: Array<{ __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, discount: number, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string } | null }> };
+export type CreateBulkCourseEnrollmentsMutation = { __typename?: 'Mutation', createBulkCourseEnrollments: Array<{ __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string } | null }> };
 
 export type UpdateCourseEnrollmentMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -12968,17 +12991,17 @@ export type UpdateCourseEnrollmentMutationVariables = Exact<{
 }>;
 
 
-export type UpdateCourseEnrollmentMutation = { __typename?: 'Mutation', updateCourseEnrollment: { __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, discount: number, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string } | null } };
+export type UpdateCourseEnrollmentMutation = { __typename?: 'Mutation', updateCourseEnrollment: { __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string } | null } };
 
 export type OnGroupCreatedSubscriptionVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OnGroupCreatedSubscription = { __typename?: 'Subscription', groupCreated: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
+export type OnGroupCreatedSubscription = { __typename?: 'Subscription', groupCreated: { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
 
 export type OnGroupUpdatedSubscriptionVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OnGroupUpdatedSubscription = { __typename?: 'Subscription', groupUpdated: { __typename?: 'Group', id: string, name: string, pricePerUnit: number, expected: number, billingUnit: GroupBillingUnit, startDate: any, createdAt?: any | null, updatedAt?: any | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, stoppedAt?: any | null, trackInvoices: boolean, teacher?: { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } | null, subject: { __typename?: 'Subject', id: string, name: string }, schedules?: Array<{ __typename?: 'Schedule', id: string, rrule: string, startTime?: any | null, endTime?: any | null, room?: { __typename?: 'ClassRoom', name: string, id: string } | null }> | null, stoppedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
+export type OnGroupUpdatedSubscription = { __typename?: 'Subscription', groupUpdated: { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, stoppedAt?: any | null, trackInvoices: boolean, teacher?: { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } | null, subject: { __typename?: 'Subject', id: string, name: string }, schedules?: Array<{ __typename?: 'Schedule', id: string, rrule: string, startTime?: any | null, endTime?: any | null, room?: { __typename?: 'ClassRoom', name: string, id: string } | null }> | null, stoppedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
 
 export type BillingPreviewQueryVariables = Exact<{
   groupID: Scalars['ID']['input'];
@@ -13027,17 +13050,6 @@ export type OnHifdhUpdatedSubscriptionVariables = Exact<{ [key: string]: never; 
 
 
 export type OnHifdhUpdatedSubscription = { __typename?: 'Subscription', hifdhUpdated: { __typename?: 'Hifdh', id: string, updatedAt?: any | null, createdAt?: any | null, surah: string, fromAyah: number, toAyah: number, evaluation?: string | null, audio?: string | null, note?: string | null, teacher: { __typename?: 'Teacher', id: string, firstName: string, lastName: string }, student: { __typename?: 'Student', id: string, firstName: string, lastName: string } } };
-
-export type InvoicesQueryVariables = Exact<{
-  where: InvoiceWhereInput;
-  first?: InputMaybe<Scalars['Int']['input']>;
-  after?: InputMaybe<Scalars['Cursor']['input']>;
-  before?: InputMaybe<Scalars['Cursor']['input']>;
-  last?: InputMaybe<Scalars['Int']['input']>;
-}>;
-
-
-export type InvoicesQuery = { __typename?: 'Query', invoices: { __typename?: 'InvoiceConnection', totalCount: number, edges?: Array<{ __typename?: 'InvoiceEdge', cursor: any, node?: { __typename?: 'Invoice', id: string, amountDue: number, amountPaid?: number | null, paidDate?: any | null, createdAt: any, enrollment?: { __typename?: 'CourseEnrollment', discount: number, student?: { __typename?: 'Student', id: string, lastName: string, firstName: string } | null, group: { __typename?: 'Group', name: string, billingUnit: GroupBillingUnit } } | null, transactions?: Array<{ __typename?: 'Transactions', amount: number, createdAt: any, note?: string | null, cashier?: { __typename?: 'User', firstName: string, lastName: string } | null }> | null } | null } | null> | null } };
 
 export type CreateParentMutationVariables = Exact<{
   input: CreateParentInput;
@@ -13347,8 +13359,9 @@ export type GetStudentDetailsQuery = { __typename?: 'Query', node?:
     | { __typename?: 'Schedule' }
     | { __typename?: 'Session' }
     | { __typename?: 'Stop' }
-    | { __typename?: 'Student', id: string, firstName: string, lastName: string, createdAt?: any | null, address?: string | null, email?: string | null, phone: string, dateOfBirth?: any | null, description?: string | null, picture?: string | null, gender?: StudentGender | null, active: boolean, banned: boolean, isSick: boolean, healthNote?: string | null, activatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string }, activatedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null, enroll?: Array<{ __typename?: 'CourseEnrollment', id: string, createdAt?: any | null, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, discount: number, note?: string | null, group: { __typename?: 'Group', id: string, name: string } }> | null, hifdhsessions?: Array<{ __typename?: 'Hifdh', id: string, surah: string, fromAyah: number, toAyah: number, type: HifdhType, createdAt?: any | null, evaluation?: string | null, note?: string | null, deletedAt?: any | null }> | null, parent?: { __typename?: 'Parent', id: string, firstName: string, lastName: string, phones?: Array<string> | null, familyMember: { __typename?: 'FamilyMember', id: string, type: string } } | null, recitationsessions?: Array<{ __typename?: 'Recitation', id: string, surah: string, fromAyah: number, toAyah: number, type: string, createdAt?: any | null, evaluation?: string | null, note?: string | null, deletedAt?: any | null }> | null }
+    | { __typename?: 'Student', id: string, firstName: string, lastName: string, createdAt?: any | null, address?: string | null, email?: string | null, phone: string, dateOfBirth?: any | null, description?: string | null, picture?: string | null, gender?: StudentGender | null, active: boolean, banned: boolean, isSick: boolean, healthNote?: string | null, activatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string }, activatedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null, enroll?: Array<{ __typename?: 'CourseEnrollment', id: string, createdAt?: any | null, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, note?: string | null, group: { __typename?: 'Group', id: string, name: string } }> | null, hifdhsessions?: Array<{ __typename?: 'Hifdh', id: string, surah: string, fromAyah: number, toAyah: number, type: HifdhType, createdAt?: any | null, evaluation?: string | null, note?: string | null, deletedAt?: any | null }> | null, parent?: { __typename?: 'Parent', id: string, firstName: string, lastName: string, phones?: Array<string> | null, familyMember: { __typename?: 'FamilyMember', id: string, type: string } } | null, recitationsessions?: Array<{ __typename?: 'Recitation', id: string, surah: string, fromAyah: number, toAyah: number, type: string, createdAt?: any | null, evaluation?: string | null, note?: string | null, deletedAt?: any | null }> | null }
     | { __typename?: 'StudentDisponibility' }
+    | { __typename?: 'StudentInvoice' }
     | { __typename?: 'Subject' }
     | { __typename?: 'Tag' }
     | { __typename?: 'Teacher' }
@@ -13379,7 +13392,12 @@ export type EnrollemntInfoQueryVariables = Exact<{
 }>;
 
 
-export type EnrollemntInfoQuery = { __typename?: 'Query', courseEnrollments: { __typename?: 'CourseEnrollmentConnection', edges?: Array<{ __typename?: 'CourseEnrollmentEdge', node?: { __typename?: 'CourseEnrollment', startAt?: any | null, endAt?: any | null, discount: number, note?: string | null, student?: { __typename?: 'Student', firstName: string, lastName: string, id: string } | null, group: { __typename?: 'Group', id: string, name: string, billingUnit: GroupBillingUnit, color?: number | null }, paymentPlans?: Array<{ __typename?: 'MonthlyPaymentPlan', amount?: number | null, dueDate: string, monthIndex?: number | null }> | null, invoices?: Array<{ __typename?: 'Invoice', id: string, amountDue: number, amountPaid?: number | null, paidDate?: any | null, transactions?: Array<{ __typename?: 'Transactions', note?: string | null, amount: number, cashier?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null }> | null } | null } | null> | null } };
+export type EnrollemntInfoQuery = { __typename?: 'Query', courseEnrollments: { __typename?: 'CourseEnrollmentConnection', edges?: Array<{ __typename?: 'CourseEnrollmentEdge', node?: { __typename?: 'CourseEnrollment', startAt?: any | null, endAt?: any | null, note?: string | null, student?: { __typename?: 'Student', firstName: string, lastName: string, id: string } | null, group: { __typename?: 'Group', id: string, name: string, color?: number | null } } | null } | null> | null } };
+
+export type SeedStudentsMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SeedStudentsMutation = { __typename?: 'Mutation', seedStudents: boolean };
 
 export type CreateSubjectMutationVariables = Exact<{
   input: CreateSubjectInput;
@@ -13435,6 +13453,7 @@ export type GetTeachersQuery = { __typename?: 'Query', teachers: { __typename?: 
 
 export type CreateTeacherMutationVariables = Exact<{
   input: CreateTeacherInput;
+  password?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -13498,9 +13517,10 @@ export type GetTeacherDetailsQuery = { __typename?: 'Query', node?:
     | { __typename?: 'Stop' }
     | { __typename?: 'Student' }
     | { __typename?: 'StudentDisponibility' }
+    | { __typename?: 'StudentInvoice' }
     | { __typename?: 'Subject' }
     | { __typename?: 'Tag' }
-    | { __typename?: 'Teacher', id: string, firstName: string, lastName: string, createdAt?: any | null, address?: string | null, email?: string | null, phone: string, dateOfBirth?: any | null, description?: string | null, paymentType: TeacherPaymentType, paymentAmount: number, paymentFrequency: TeacherPaymentFrequency, picture?: string | null, gender?: TeacherGender | null, active: boolean, banned: boolean, payrolls?: Array<{ __typename?: 'TeacherPayroll', id: string, createdAt?: any | null, updatedAt?: any | null, status: TeacherPayrollStatus }> | null, creator?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null, prefSubject?: { __typename?: 'Subject', id: string, name: string } | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, stoppedAt?: any | null, subject: { __typename?: 'Subject', id: string, name: string }, group: { __typename?: 'Group', id: string, name: string }, assignedBy: { __typename?: 'User', id: string, firstName: string, lastName: string } }> | null }
+    | { __typename?: 'Teacher', id: string, firstName: string, lastName: string, createdAt?: any | null, address?: string | null, email?: string | null, phone: string, dateOfBirth?: any | null, description?: string | null, paymentType: TeacherPaymentType, paymentAmount: number, paymentFrequency: TeacherPaymentFrequency, picture?: string | null, gender?: TeacherGender | null, active: boolean, hasPassword: boolean, banned: boolean, payrolls?: Array<{ __typename?: 'TeacherPayroll', id: string, createdAt?: any | null, updatedAt?: any | null, status: TeacherPayrollStatus }> | null, creator?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null, prefSubject?: { __typename?: 'Subject', id: string, name: string } | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, stoppedAt?: any | null, subject: { __typename?: 'Subject', id: string, name: string }, group: { __typename?: 'Group', id: string, name: string }, assignedBy: { __typename?: 'User', id: string, firstName: string, lastName: string } }> | null }
     | { __typename?: 'TeacherPayment' }
     | { __typename?: 'TeacherPayroll' }
     | { __typename?: 'TeacherPayrollItem' }
@@ -13560,12 +13580,20 @@ export type PayrollUpdatedSubscriptionVariables = Exact<{ [key: string]: never; 
 
 export type PayrollUpdatedSubscription = { __typename?: 'Subscription', payrollUpdated: { __typename?: 'TeacherPayroll', id: string, createdAt?: any | null, periodStart: any, periodEnd: any, grossAmount: number, note?: string | null, status: TeacherPayrollStatus, deductionAmount: number, bonusAmount: number, teacher: { __typename?: 'Teacher', firstName: string, lastName: string, id: string }, items?: Array<{ __typename?: 'TeacherPayrollItem', unitPrice: number, quantity: number, sessions?: Array<{ __typename?: 'Session', id: string, startAt?: any | null, endAt?: any | null, durationMin: number, schedule: { __typename?: 'Schedule', subject: { __typename?: 'Subject', name: string } } }> | null, assignment?: { __typename?: 'TeachingAssignment', assignedAt: any, assignedBy: { __typename?: 'User', firstName: string, lastName: string, id: string }, group: { __typename?: 'Group', name: string, id: string } } | null }> | null } };
 
+export type UpdateTeacherPasswprdMutationVariables = Exact<{
+  newPassword: Scalars['String']['input'];
+  teacherId: Scalars['ID']['input'];
+}>;
+
+
+export type UpdateTeacherPasswprdMutation = { __typename?: 'Mutation', adminResetTeacherPassword: boolean };
+
 export type CreateTransactionMutationVariables = Exact<{
   input: CreateTransactionsInput;
 }>;
 
 
-export type CreateTransactionMutation = { __typename?: 'Mutation', createTransaction: { __typename?: 'Transactions', amount: number, type: TransactionsType, createdAt: any, note?: string | null, invoice?: Array<{ __typename?: 'Invoice', id: string, amountDue: number, amountPaid?: number | null, paidDate?: any | null, enrollment?: { __typename?: 'CourseEnrollment', student?: { __typename?: 'Student', id: string, firstName: string, lastName: string } | null } | null }> | null } };
+export type CreateTransactionMutation = { __typename?: 'Mutation', createTransaction: { __typename?: 'Transactions', amount: number, type: TransactionsType, createdAt: any, note?: string | null } };
 
 export type TransactionQueryVariables = Exact<{
   where: TransactionsWhereInput;
@@ -13582,7 +13610,7 @@ export type OnCreateTransacionSubscriptionVariables = Exact<{
 }>;
 
 
-export type OnCreateTransacionSubscription = { __typename?: 'Subscription', transactionCreated: { __typename?: 'Transactions', amount: number, type: TransactionsType, createdAt: any, note?: string | null, invoice?: Array<{ __typename?: 'Invoice', id: string, amountDue: number, amountPaid?: number | null, paidDate?: any | null, enrollment?: { __typename?: 'CourseEnrollment', student?: { __typename?: 'Student', id: string, firstName: string, lastName: string } | null } | null }> | null } };
+export type OnCreateTransacionSubscription = { __typename?: 'Subscription', transactionCreated: { __typename?: 'Transactions', amount: number, type: TransactionsType, createdAt: any, note?: string | null } };
 
 export type WithdrawsQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -13708,9 +13736,6 @@ export const GroupBasicInfoFragmentDoc = gql`
     fragment GroupBasicInfo on Group {
   id
   name
-  pricePerUnit
-  expected
-  billingUnit
   startDate
   createdAt
   updatedAt
@@ -14595,14 +14620,8 @@ export const GetGroupDetailsCompleteDocument = gql`
   groupDetails(id: $id) {
     id
     name
-    pricePerUnit
-    expected
-    billingUnit
     color
     blockStudents
-    trackBilling
-    invoiceThreshold
-    hourlyVolume
     createdAt
     updatedAt
     creator {
@@ -14632,7 +14651,6 @@ export const GetGroupDetailsCompleteDocument = gql`
       startAt
       endAt
       stopped
-      discount
       note
       stoppedReason
     }
@@ -14641,7 +14659,6 @@ export const GetGroupDetailsCompleteDocument = gql`
       assignedAt
       isReplacement
       stoppedAt
-      trackInvoices
       teacher {
         id
         firstName
@@ -15007,7 +15024,6 @@ export const CreateBulkCourseEnrollmentsDocument = gql`
     startAt
     endAt
     stopped
-    discount
   }
 }
     `;
@@ -15050,7 +15066,6 @@ export const UpdateCourseEnrollmentDocument = gql`
     startAt
     endAt
     stopped
-    discount
   }
 }
     `;
@@ -15501,90 +15516,6 @@ export function useOnHifdhUpdatedSubscription(baseOptions?: ApolloReactHooks.Sub
       }
 export type OnHifdhUpdatedSubscriptionHookResult = ReturnType<typeof useOnHifdhUpdatedSubscription>;
 export type OnHifdhUpdatedSubscriptionResult = Apollo.SubscriptionResult<OnHifdhUpdatedSubscription>;
-export const InvoicesDocument = gql`
-    query invoices($where: InvoiceWhereInput!, $first: Int, $after: Cursor, $before: Cursor, $last: Int) {
-  invoices(
-    where: $where
-    first: $first
-    after: $after
-    before: $before
-    last: $last
-  ) {
-    totalCount
-    edges {
-      cursor
-      node {
-        id
-        enrollment {
-          discount
-          student {
-            id
-            lastName
-            firstName
-          }
-          group {
-            name
-            billingUnit
-          }
-        }
-        transactions {
-          amount
-          createdAt
-          note
-          cashier {
-            firstName
-            lastName
-          }
-        }
-        amountDue
-        amountPaid
-        paidDate
-        createdAt
-      }
-    }
-  }
-}
-    `;
-
-/**
- * __useInvoicesQuery__
- *
- * To run a query within a React component, call `useInvoicesQuery` and pass it any options that fit your needs.
- * When your component renders, `useInvoicesQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useInvoicesQuery({
- *   variables: {
- *      where: // value for 'where'
- *      first: // value for 'first'
- *      after: // value for 'after'
- *      before: // value for 'before'
- *      last: // value for 'last'
- *   },
- * });
- */
-export function useInvoicesQuery(baseOptions: ApolloReactHooks.QueryHookOptions<InvoicesQuery, InvoicesQueryVariables> & ({ variables: InvoicesQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<InvoicesQuery, InvoicesQueryVariables>(InvoicesDocument, options);
-      }
-export function useInvoicesLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<InvoicesQuery, InvoicesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<InvoicesQuery, InvoicesQueryVariables>(InvoicesDocument, options);
-        }
-// @ts-ignore
-export function useInvoicesSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<InvoicesQuery, InvoicesQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<InvoicesQuery, InvoicesQueryVariables>;
-export function useInvoicesSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<InvoicesQuery, InvoicesQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<InvoicesQuery | undefined, InvoicesQueryVariables>;
-export function useInvoicesSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<InvoicesQuery, InvoicesQueryVariables>) {
-          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useSuspenseQuery<InvoicesQuery, InvoicesQueryVariables>(InvoicesDocument, options);
-        }
-export type InvoicesQueryHookResult = ReturnType<typeof useInvoicesQuery>;
-export type InvoicesLazyQueryHookResult = ReturnType<typeof useInvoicesLazyQuery>;
-export type InvoicesSuspenseQueryHookResult = ReturnType<typeof useInvoicesSuspenseQuery>;
-export type InvoicesQueryResult = Apollo.QueryResult<InvoicesQuery, InvoicesQueryVariables>;
 export const CreateParentDocument = gql`
     mutation createParent($input: CreateParentInput!) {
   createParent(input: $input) {
@@ -17212,7 +17143,6 @@ export const GetStudentDetailsDocument = gql`
         startAt
         endAt
         stopped
-        discount
         note
         group {
           id
@@ -17343,34 +17273,11 @@ export const EnrollemntInfoDocument = gql`
           lastName
           id
         }
-        discount
         note
         group {
           id
           name
-          billingUnit
           color
-        }
-        paymentPlans {
-          amount
-          amount
-          dueDate
-          monthIndex
-        }
-        invoices {
-          id
-          amountDue
-          amountPaid
-          paidDate
-          transactions {
-            note
-            amount
-            cashier {
-              id
-              firstName
-              lastName
-            }
-          }
         }
       }
     }
@@ -17413,6 +17320,36 @@ export type EnrollemntInfoQueryHookResult = ReturnType<typeof useEnrollemntInfoQ
 export type EnrollemntInfoLazyQueryHookResult = ReturnType<typeof useEnrollemntInfoLazyQuery>;
 export type EnrollemntInfoSuspenseQueryHookResult = ReturnType<typeof useEnrollemntInfoSuspenseQuery>;
 export type EnrollemntInfoQueryResult = Apollo.QueryResult<EnrollemntInfoQuery, EnrollemntInfoQueryVariables>;
+export const SeedStudentsDocument = gql`
+    mutation seedStudents {
+  seedStudents(count: 50)
+}
+    `;
+export type SeedStudentsMutationFn = Apollo.MutationFunction<SeedStudentsMutation, SeedStudentsMutationVariables>;
+
+/**
+ * __useSeedStudentsMutation__
+ *
+ * To run a mutation, you first call `useSeedStudentsMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useSeedStudentsMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [seedStudentsMutation, { data, loading, error }] = useSeedStudentsMutation({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useSeedStudentsMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<SeedStudentsMutation, SeedStudentsMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<SeedStudentsMutation, SeedStudentsMutationVariables>(SeedStudentsDocument, options);
+      }
+export type SeedStudentsMutationHookResult = ReturnType<typeof useSeedStudentsMutation>;
+export type SeedStudentsMutationResult = Apollo.MutationResult<SeedStudentsMutation>;
+export type SeedStudentsMutationOptions = Apollo.BaseMutationOptions<SeedStudentsMutation, SeedStudentsMutationVariables>;
 export const CreateSubjectDocument = gql`
     mutation createSubject($input: CreateSubjectInput!) {
   createSubject(input: $input) {
@@ -17726,8 +17663,8 @@ export type GetTeachersLazyQueryHookResult = ReturnType<typeof useGetTeachersLaz
 export type GetTeachersSuspenseQueryHookResult = ReturnType<typeof useGetTeachersSuspenseQuery>;
 export type GetTeachersQueryResult = Apollo.QueryResult<GetTeachersQuery, GetTeachersQueryVariables>;
 export const CreateTeacherDocument = gql`
-    mutation createTeacher($input: CreateTeacherInput!) {
-  createTeacher(input: $input) {
+    mutation createTeacher($input: CreateTeacherInput!, $password: String) {
+  createTeacher(input: $input, password: $password) {
     ...TeacherFields
   }
 }
@@ -17748,6 +17685,7 @@ export type CreateTeacherMutationFn = Apollo.MutationFunction<CreateTeacherMutat
  * const [createTeacherMutation, { data, loading, error }] = useCreateTeacherMutation({
  *   variables: {
  *      input: // value for 'input'
+ *      password: // value for 'password'
  *   },
  * });
  */
@@ -17842,6 +17780,7 @@ export const GetTeacherDetailsDocument = gql`
       picture
       gender
       active
+      hasPassword
       banned
       payrolls {
         id
@@ -18195,6 +18134,38 @@ export function usePayrollUpdatedSubscription(baseOptions?: ApolloReactHooks.Sub
       }
 export type PayrollUpdatedSubscriptionHookResult = ReturnType<typeof usePayrollUpdatedSubscription>;
 export type PayrollUpdatedSubscriptionResult = Apollo.SubscriptionResult<PayrollUpdatedSubscription>;
+export const UpdateTeacherPasswprdDocument = gql`
+    mutation updateTeacherPasswprd($newPassword: String!, $teacherId: ID!) {
+  adminResetTeacherPassword(newPassword: $newPassword, teacherId: $teacherId)
+}
+    `;
+export type UpdateTeacherPasswprdMutationFn = Apollo.MutationFunction<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>;
+
+/**
+ * __useUpdateTeacherPasswprdMutation__
+ *
+ * To run a mutation, you first call `useUpdateTeacherPasswprdMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateTeacherPasswprdMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateTeacherPasswprdMutation, { data, loading, error }] = useUpdateTeacherPasswprdMutation({
+ *   variables: {
+ *      newPassword: // value for 'newPassword'
+ *      teacherId: // value for 'teacherId'
+ *   },
+ * });
+ */
+export function useUpdateTeacherPasswprdMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>(UpdateTeacherPasswprdDocument, options);
+      }
+export type UpdateTeacherPasswprdMutationHookResult = ReturnType<typeof useUpdateTeacherPasswprdMutation>;
+export type UpdateTeacherPasswprdMutationResult = Apollo.MutationResult<UpdateTeacherPasswprdMutation>;
+export type UpdateTeacherPasswprdMutationOptions = Apollo.BaseMutationOptions<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>;
 export const CreateTransactionDocument = gql`
     mutation createTransaction($input: CreateTransactionsInput!) {
   createTransaction(input: $input) {
@@ -18202,19 +18173,6 @@ export const CreateTransactionDocument = gql`
     type
     createdAt
     note
-    invoice {
-      id
-      amountDue
-      amountPaid
-      paidDate
-      enrollment {
-        student {
-          id
-          firstName
-          lastName
-        }
-      }
-    }
   }
 }
     `;
@@ -18323,19 +18281,6 @@ export const OnCreateTransacionDocument = gql`
     type
     createdAt
     note
-    invoice {
-      id
-      amountDue
-      amountPaid
-      paidDate
-      enrollment {
-        student {
-          id
-          firstName
-          lastName
-        }
-      }
-    }
   }
 }
     `;

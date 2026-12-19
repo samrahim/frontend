@@ -16,7 +16,15 @@ import { Box, Button, Text, Flex, Input, Label, useThemeUI } from "theme-ui";
 import { useTranslation } from "react-i18next";
 
 import { useNavigate } from "react-router-dom";
-import { LuUser, LuMapPin, LuContact } from "react-icons/lu";
+import {
+  LuUser,
+  LuMapPin,
+  LuContact,
+  LuLock,
+  LuEye,
+  LuEyeOff,
+  LuRefreshCw,
+} from "react-icons/lu";
 import { Layout } from "../Layout";
 import { PageLayout } from "../PageLayout";
 import { TeacherPaymentSection } from "./TeacherPayemntSection";
@@ -32,12 +40,13 @@ export function CreateTeachertForm() {
   const theme = themeUI.theme;
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
   const [teacherform, setForm] = useState({
     firstName: "",
     lastName: "",
     phone: "",
     paymentAmount: 0,
-
+    password: "",
     paymentType: TeacherPaymentType.Session,
     paymentFrequency: TeacherPaymentFrequency.Weekly,
 
@@ -54,6 +63,19 @@ export function CreateTeachertForm() {
     active: true,
     address: "",
   });
+
+  const handleGeneratePassword = () => {
+    const chars =
+      "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+    let generated = "";
+    const array = new Uint32Array(10);
+    crypto.getRandomValues(array);
+    for (let i = 0; i < array.length; i++) {
+      generated += chars[array[i] % chars.length];
+    }
+    setForm((prev) => ({ ...prev, password: generated }));
+    setShowPassword(true);
+  };
 
   const handlePaymentChange = <K extends keyof TeacherFormData>(
     field: K,
@@ -72,6 +94,13 @@ export function CreateTeachertForm() {
     }
     if (!user) {
       alert(t("students.userNotAuthenticated"));
+      return;
+    }
+    if (teacherform.password && teacherform.password.trim().length < 6) {
+      alert(
+        t("teachers.passwordTooShort") ||
+          "Password must be at least 6 characters"
+      );
       return;
     }
 
@@ -95,6 +124,8 @@ export function CreateTeachertForm() {
       ...buildPaymentInput(teacherform),
     };
 
+    const trimmedPassword = teacherform.password.trim();
+
     // 2. Log payload to dev console
     console.log("Sending GraphQL Input Payload:", inputPayload);
 
@@ -102,6 +133,7 @@ export function CreateTeachertForm() {
       await createTeacher({
         variables: {
           input: inputPayload,
+          password: trimmedPassword || null,
         },
       });
       navigate(-1);
@@ -297,6 +329,101 @@ export function CreateTeachertForm() {
                       }}
                       required
                     />
+                  </Box>
+                </Box>
+
+                {/* Password */}
+                <Box>
+                  <Flex
+                    sx={{
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      mb: 2,
+                    }}
+                  >
+                    <Label
+                      htmlFor="password"
+                      sx={{ fontWeight: "bold", m: 0, width: "auto" }}
+                    >
+                      {t("teachers.password") || "Password"}
+                    </Label>
+                    <Button
+                      type="button"
+                      onClick={handleGeneratePassword}
+                      sx={{
+                        py: 1,
+                        px: 2,
+                        fontSize: 0,
+                        bg: "muted",
+                        color: "primary",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        cursor: "pointer",
+                      }}
+                    >
+                      <LuRefreshCw size={12} />
+                      {t("teachers.generatePassword") || "Generate"}
+                    </Button>
+                  </Flex>
+
+                  <Box sx={{ position: "relative", width: "100%" }}>
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: "50%",
+                        left: 3,
+                        transform: "translateY(-50%)",
+                        display: "flex",
+                        alignItems: "center",
+                        pointerEvents: "none",
+                        color: "primary",
+                      }}
+                    >
+                      <LuLock size={20} />
+                    </Box>
+
+                    <Input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      value={teacherform.password}
+                      placeholder="••••••••"
+                      onChange={(e) =>
+                        setForm({ ...teacherform, password: e.target.value })
+                      }
+                      sx={{
+                        pl: "40px !important",
+                        pr: "40px !important",
+                        width: "100%",
+                      }}
+                    />
+
+                    <Box
+                      as="button"
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      sx={{
+                        position: "absolute",
+                        top: "50%",
+                        right: 2,
+                        transform: "translateY(-50%)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        bg: "transparent",
+                        border: "none",
+                        color: "subtle",
+                        cursor: "pointer",
+                        p: 1,
+                      }}
+                    >
+                      {showPassword ? (
+                        <LuEyeOff size={18} />
+                      ) : (
+                        <LuEye size={18} />
+                      )}
+                    </Box>
                   </Box>
                 </Box>
 
