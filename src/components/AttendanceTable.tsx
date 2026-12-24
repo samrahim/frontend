@@ -56,10 +56,10 @@ interface AttendanceTableProps {
 export const AttendanceTable = ({
   data,
   loading,
-}: // onBatchUpdateAttendance,
-AttendanceTableProps) => {
+  onBatchUpdateAttendance,
+}: AttendanceTableProps) => {
   const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
-  // const [updatingBatch, setUpdatingBatch] = useState(false);
+  const [updatingBatch, setUpdatingBatch] = useState(false);
   const { t } = useTranslation();
 
   const formatDate = (dateStr?: string) => {
@@ -142,34 +142,34 @@ AttendanceTableProps) => {
   });
 
   const isRTL = i18n.dir() === "rtl";
-  // const selectedRows = table.getSelectedRowModel().rows;
-  // const selectedIds = selectedRows.map((r) => r.original.id);
+  const selectedRows = table.getSelectedRowModel().rows;
+  const selectedIds = selectedRows.map((r) => r.original.id);
 
-  // const handleBatchAction = async (isPresent: boolean) => {
-  //   if (!selectedIds.length || !onBatchUpdateAttendance) return;
+  const handleBatchAction = async (isPresent: boolean) => {
+    if (!selectedIds.length || !onBatchUpdateAttendance) return;
 
-  //   let reason: string | undefined = undefined;
-  //   if (!isPresent) {
-  //     const inputReason = window.prompt("Enter reason for absence (optional):");
-  //     if (inputReason === null) return; // User cancelled prompt
-  //     reason = inputReason || undefined;
-  //   }
+    let reason: string | undefined = undefined;
+    if (!isPresent) {
+      const inputReason = window.prompt("Enter reason for absence (optional):");
+      if (inputReason === null) return; // User cancelled prompt
+      reason = inputReason || undefined;
+    }
 
-  //   // Map string IDs to PendingAttendanceChange[]
-  //   const changes: PendingAttendanceChange[] = selectedIds.map((id) => ({
-  //     attendanceId: id,
-  //     isPresent,
-  //     reason,
-  //   }));
+    // Map string IDs to PendingAttendanceChange[]
+    const changes: PendingAttendanceChange[] = selectedIds.map((id) => ({
+      attendanceId: id,
+      isPresent,
+      reason,
+    }));
 
-  //   setUpdatingBatch(true);
-  //   try {
-  //     await onBatchUpdateAttendance(changes);
-  //     setRowSelection({}); // Clear row selection after update
-  //   } finally {
-  //     setUpdatingBatch(false);
-  //   }
-  // };
+    setUpdatingBatch(true);
+    try {
+      await onBatchUpdateAttendance(changes);
+      setRowSelection({}); // Clear row selection after update
+    } finally {
+      setUpdatingBatch(false);
+    }
+  };
 
   return (
     <Box sx={{ width: "100%", mt: 4, mb: 2 }}>

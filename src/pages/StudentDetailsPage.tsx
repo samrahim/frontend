@@ -304,11 +304,6 @@ const StudentDetailsPage: React.FC = () => {
 
                 return (
                   <Box
-                    onClick={() => {
-                      navigate(
-                        `/studentEnrollmentCard/${enrollment.group.id}/${student.id}`
-                      );
-                    }}
                     key={enrollment.id}
                     sx={{
                       px: 3,

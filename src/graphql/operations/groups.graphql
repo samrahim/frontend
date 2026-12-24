@@ -40,14 +40,14 @@ query GetGroupDetailsComplete($id: ID!) {
   groupDetails(id: $id) {
     id
     name
-    pricePerUnit
-    expected
-    billingUnit
+    #pricePerUnit
+    #expected
+    #billingUnit
     color
     blockStudents
-    trackBilling
-    invoiceThreshold
-    hourlyVolume
+    # trackBilling
+    # invoiceThreshold
+    #  hourlyVolume
     createdAt
     updatedAt
     creator {
@@ -77,7 +77,7 @@ query GetGroupDetailsComplete($id: ID!) {
       startAt
       endAt
       stopped
-      discount
+      # discount
       note
       stoppedReason
     }
@@ -203,11 +203,8 @@ query GetAcademicYears {
   }
 }
 
-mutation CreateBulkCourseEnrollments(
-  $inputs: [CreateCourseEnrollmentInput!]!
-  $fragmentPrice: Float
-) {
-  createBulkCourseEnrollments(inputs: $inputs, fragmentPrice: $fragmentPrice) {
+mutation CreateBulkCourseEnrollments($inputs: [CreateCourseEnrollmentInput!]!) {
+  createBulkCourseEnrollments(inputs: $inputs) {
     id
     student {
       id
@@ -217,7 +214,7 @@ mutation CreateBulkCourseEnrollments(
     startAt
     endAt
     stopped
-    discount
+    #discount
   }
 }
 
@@ -235,7 +232,7 @@ mutation UpdateCourseEnrollment(
     startAt
     endAt
     stopped
-    discount
+    #discount
   }
 }
 

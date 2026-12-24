@@ -22,8 +22,6 @@ import {
   useGetAcademicYearsQuery,
   useGetSubjectsQuery,
   useTeachersTableQuery,
-  GroupBillingUnit,
-  GroupBillingCycle,
   useCreateGroupMutation,
   CreateTeachingAssignmentInput,
   useClassRoomsQuery,
@@ -56,11 +54,11 @@ interface FormData {
   name: string;
   subjectIds: string[];
   color: string;
-  pricePerUnit: string;
-  isFree: boolean;
-  billingUnit: GroupBillingUnit;
-  billingCycle: GroupBillingCycle;
-  invoiceThreshold: string;
+  // pricePerUnit: string;
+  // isFree: boolean;
+  // billingUnit: GroupBillingUnit;
+  // billingCycle: GroupBillingCycle;
+  // invoiceThreshold: string;
   academicYearId: string;
   startDate: string;
   schedules: Schedule[];
@@ -120,11 +118,11 @@ export function CreateGroupForm() {
 
     subjectIds: [],
     color: "#4CAF50",
-    pricePerUnit: "0",
-    isFree: false,
-    billingUnit: GroupBillingUnit.Session,
-    billingCycle: GroupBillingCycle.Before,
-    invoiceThreshold: "5",
+    // pricePerUnit: "0",
+    // isFree: false,
+    // billingUnit: GroupBillingUnit.Session,
+    // billingCycle: GroupBillingCycle.Before,
+    // invoiceThreshold: "5",
     academicYearId: "",
     startDate: new Date().toISOString().split("T")[0],
     schedules: [],
@@ -157,20 +155,17 @@ export function CreateGroupForm() {
   });
 
   // Step Navigation Handlers
-  const handleNextStep = () => {
+  const handleNextStep = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+
     if (activeStep === 0) {
-      if (!formData.name || !formData.academicYearId) {
+      if (!formData.name.trim() || !formData.academicYearId) {
         alert(t("common.fillAllFields"));
         return;
       }
+      setActiveStep(1);
     }
-    if (activeStep === 1) {
-      if (formData.schedules.length === 0) {
-        alert(t("common.addAtLeastOneSchedule"));
-        return;
-      }
-    }
-    setActiveStep((prev) => prev + 1);
   };
 
   const handleBackStep = () => {
@@ -330,69 +325,69 @@ export function CreateGroupForm() {
     }, 0);
   };
 
-  const getPaymentText = (): string => {
-    if (formData.isFree)
-      return i18n.language === "ar"
-        ? "💚 هذه مجموعة مجانية - لا توجد رسوم"
-        : "💚 This is a free group - No charges";
-    const price = parseFloat(formData.pricePerUnit) || 0;
-    if (price <= 0)
-      return i18n.language === "ar"
-        ? "اختر نوع الفوترة وأدخل السعر"
-        : "Select a billing unit and enter a price";
+  // const getPaymentText = (): string => {
+  //   if (formData.isFree)
+  //     return i18n.language === "ar"
+  //       ? "💚 هذه مجموعة مجانية - لا توجد رسوم"
+  //       : "💚 This is a free group - No charges";
+  //   const price = parseFloat(formData.pricePerUnit) || 0;
+  //   if (price <= 0)
+  //     return i18n.language === "ar"
+  //       ? "اختر نوع الفوترة وأدخل السعر"
+  //       : "Select a billing unit and enter a price";
 
-    const isBefore = formData.billingCycle === GroupBillingCycle.Before;
-    const billingCycleText = isBefore
-      ? i18n.language === "ar"
-        ? "دفع مقدم"
-        : "Prepayment"
-      : i18n.language === "ar"
-      ? "دفع لاحق"
-      : "Postpayment";
+  //   const isBefore = formData.billingCycle === GroupBillingCycle.Before;
+  //   const billingCycleText = isBefore
+  //     ? i18n.language === "ar"
+  //       ? "دفع مقدم"
+  //       : "Prepayment"
+  //     : i18n.language === "ar"
+  //     ? "دفع لاحق"
+  //     : "Postpayment";
 
-    switch (formData.billingUnit) {
-      case GroupBillingUnit.Once:
-        return i18n.language === "ar"
-          ? `💰 الطالب سيدفع ${price.toFixed(
-              2
-            )}$ مرة واحدة فقط\n📋 ${billingCycleText}`
-          : `💰 Student will pay $${price.toFixed(
-              2
-            )} one time only\n📋 Billing Cycle: ${billingCycleText}`;
-      case GroupBillingUnit.Monthly:
-        return i18n.language === "ar"
-          ? `💰 الطالب سيدفع ${price.toFixed(
-              2
-            )}$ شهرياً\n📋 ${billingCycleText}`
-          : `💰 Student will pay $${price.toFixed(
-              2
-            )} per month\n📋 Billing Cycle: ${billingCycleText}`;
-      case GroupBillingUnit.Session: {
-        const totalSessions = getTotalSessions();
-        return i18n.language === "ar"
-          ? `💰 ${price.toFixed(
-              2
-            )}$ لكل جلسة\n📚 عدد الجلسات: ${totalSessions}\n💵 المجموع المتوقع: ${(
-              totalSessions * price
-            ).toFixed(2)}$\n📋 ${billingCycleText}\n📌 فاتورة كل ${
-              parseInt(formData.invoiceThreshold, 10) || 5
-            } جلسات`
-          : `💰 $${price.toFixed(
-              2
-            )} per session\n📚 Total Sessions: ${totalSessions}\n💵 Expected Total: $${(
-              totalSessions * price
-            ).toFixed(
-              2
-            )}\n📋 Billing Cycle: ${billingCycleText}\n📌 Invoice every ${
-              parseInt(formData.invoiceThreshold, 10) || 5
-            } sessions`;
-      }
-      default:
-        return i18n.language === "ar"
-          ? "اختر نوع الفوترة"
-          : "Select a billing unit";
-    }
-  };
+  //   switch (formData.billingUnit) {
+  //     case GroupBillingUnit.Once:
+  //       return i18n.language === "ar"
+  //         ? `💰 الطالب سيدفع ${price.toFixed(
+  //             2
+  //           )}$ مرة واحدة فقط\n📋 ${billingCycleText}`
+  //         : `💰 Student will pay $${price.toFixed(
+  //             2
+  //           )} one time only\n📋 Billing Cycle: ${billingCycleText}`;
+  //     case GroupBillingUnit.Monthly:
+  //       return i18n.language === "ar"
+  //         ? `💰 الطالب سيدفع ${price.toFixed(
+  //             2
+  //           )}$ شهرياً\n📋 ${billingCycleText}`
+  //         : `💰 Student will pay $${price.toFixed(
+  //             2
+  //           )} per month\n📋 Billing Cycle: ${billingCycleText}`;
+  //     case GroupBillingUnit.Session: {
+  //       const totalSessions = getTotalSessions();
+  //       return i18n.language === "ar"
+  //         ? `💰 ${price.toFixed(
+  //             2
+  //           )}$ لكل جلسة\n📚 عدد الجلسات: ${totalSessions}\n💵 المجموع المتوقع: ${(
+  //             totalSessions * price
+  //           ).toFixed(2)}$\n📋 ${billingCycleText}\n📌 فاتورة كل ${
+  //             parseInt(formData.invoiceThreshold, 10) || 5
+  //           } جلسات`
+  //         : `💰 $${price.toFixed(
+  //             2
+  //           )} per session\n📚 Total Sessions: ${totalSessions}\n💵 Expected Total: $${(
+  //             totalSessions * price
+  //           ).toFixed(
+  //             2
+  //           )}\n📋 Billing Cycle: ${billingCycleText}\n📌 Invoice every ${
+  //             parseInt(formData.invoiceThreshold, 10) || 5
+  //           } sessions`;
+  //     }
+  //     default:
+  //       return i18n.language === "ar"
+  //         ? "اختر نوع الفوترة"
+  //         : "Select a billing unit";
+  //   }
+  // };
 
   const getOccurrenceCount = (rruleString: string): number => {
     try {
@@ -472,12 +467,14 @@ export function CreateGroupForm() {
     }
 
     const hasTimeConflict = formData.schedules.some((s) => {
-      if (s.dayOfWeek !== newSchedule.dayOfWeek) return false;
+      const sharesDay = s.dayOfWeek.some((d) =>
+        newSchedule.dayOfWeek.includes(d)
+      );
+      if (!sharesDay) return false;
       return (
         newSchedule.startTime < s.endTime && newSchedule.endTime > s.startTime
       );
     });
-
     if (hasTimeConflict) {
       alert(t("groups.scheduleTimeConflict"));
       return;
@@ -560,18 +557,19 @@ export function CreateGroupForm() {
     }));
   };
 
-  const handleFreeToggle = (checked: boolean) => {
-    setFormData((prev) => ({
-      ...prev,
-      isFree: checked,
-      pricePerUnit: checked ? "0" : prev.pricePerUnit,
-    }));
-  };
+  // const handleFreeToggle = (checked: boolean) => {
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     isFree: checked,
+  //     pricePerUnit: checked ? "0" : prev.pricePerUnit,
+  //   }));
+  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    console.log(activeStep);
+    e.preventDefault();
 
-    if (activeStep < 2) {
+    if (activeStep < 1) {
+      handleNextStep();
       return;
     }
     if (!formData.name || !formData.academicYearId) {
@@ -622,13 +620,13 @@ export function CreateGroupForm() {
             name: formData.name,
             academicYearID: formData.academicYearId,
             creatorID: user?.id.toString() || "",
-            expected: parseFloat(formData.pricePerUnit) || 0,
-            pricePerUnit: parseFloat(formData.pricePerUnit) || 0,
-            billingUnit: formData.billingUnit,
-            billingCycle: formData.billingCycle,
-            invoiceThreshold: parseInt(formData.invoiceThreshold) || 5,
+            // expected: parseFloat(formData.pricePerUnit) || 0,
+            // pricePerUnit: parseFloat(formData.pricePerUnit) || 0,
+            // billingUnit: formData.billingUnit,
+            // billingCycle: formData.billingCycle,
+            // invoiceThreshold: parseInt(formData.invoiceThreshold) || 5,
             startDate: toRFC3339Nano(new Date(formData.startDate)),
-            trackBilling: true,
+            // trackBilling: true,
             color: hexToInt(formData.color),
           },
           teachers: teachersInput,
@@ -643,11 +641,11 @@ export function CreateGroupForm() {
 
           subjectIds: [],
           color: "#4CAF50",
-          pricePerUnit: "0",
-          isFree: false,
-          billingUnit: GroupBillingUnit.Session,
-          billingCycle: GroupBillingCycle.Before,
-          invoiceThreshold: "5",
+          // pricePerUnit: "0",
+          // isFree: false,
+          // billingUnit: GroupBillingUnit.Session,
+          // billingCycle: GroupBillingCycle.Before,
+          // invoiceThreshold: "5",
           academicYearId: "",
           startDate: new Date().toISOString().split("T")[0],
           schedules: [],
@@ -769,7 +767,7 @@ export function CreateGroupForm() {
         />
       )}
 
-      {activeStep === 2 && (
+      {/* {activeStep === 2 && (
         <FinancialSection
           formData={formData}
           handleInputChange={handleInputChange}
@@ -777,7 +775,7 @@ export function CreateGroupForm() {
           getPaymentText={getPaymentText}
           t={t}
         />
-      )}
+      )} */}
 
       {/* Calendar Modal remains functional during Schedule View */}
       <CalendarPreviewModal
@@ -795,59 +793,31 @@ export function CreateGroupForm() {
 
       {/* Controlled Navigation Buttons */}
       <Flex sx={{ gap: 3, justifyContent: "flex-start", mt: 4 }}>
-        {/* 🟢 Back Button - Only visible if we aren't on the first step */}
         {activeStep > 0 && (
           <Button
             type="button"
-            variant="secondary" // Or "outline" depending on your theme presets
-            onClick={(e) => {
-              e.preventDefault();
-              handleBackStep(); // Make sure this function exists in your parent component state handlers
-            }}
-            sx={{
-              px: 4,
-              py: 2,
-              fontWeight: "bold",
-              cursor: "pointer",
-            }}
+            variant="secondary"
+            onClick={handleBackStep}
+            sx={{ px: 4, py: 2, fontWeight: "bold", cursor: "pointer" }}
           >
             {t("common.back") || "Back"}
           </Button>
         )}
 
-        {/* Next or Create Group Decision Trigger */}
-        {activeStep < 2 ? (
+        {activeStep === 0 ? (
           <Button
             type="button"
             variant="primary"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNextStep();
-            }}
-            sx={{
-              px: 4,
-              py: 2,
-              fontWeight: "bold",
-              cursor: "pointer",
-            }}
+            onClick={handleNextStep}
+            sx={{ px: 4, py: 2, fontWeight: "bold", cursor: "pointer" }}
           >
             {t("common.next") || "Next"}
           </Button>
         ) : (
           <Button
-            type="button"
+            type="submit"
             variant="success"
-            onClick={(e) => {
-              console.log("clicked");
-              e.preventDefault();
-              handleSubmit(e);
-            }}
-            sx={{
-              px: 4,
-              py: 2,
-              fontWeight: "bold",
-              cursor: "pointer",
-            }}
+            sx={{ px: 4, py: 2, fontWeight: "bold", cursor: "pointer" }}
           >
             {t("groups.createGroup")}
           </Button>

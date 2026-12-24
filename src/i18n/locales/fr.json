@@ -157,7 +157,11 @@
     "nohealthconditionsreported": "Aucun problème de santé signalé.",
     "healthConditionDetails": "Détails sur l'état de santé",
     "describecondition": "Décrire le problème...",
-    "resetForm": "Réinitialiser le formulaire"
+    "resetForm": "Réinitialiser le formulaire",
+    "studentInfo": "Informations de l'élève",
+    "billingAndTuition": "Facturation et scolarité",
+    "siblingDiscountHint": "Ce parent a déjà des enfants inscrits — envisagez une remise fratrie :",
+    "noOtherChildren": "Aucun autre enfant inscrit trouvé pour ce parent."
   },
   "teachers": {
     "paymentSectionTitle": "Paiement et salaire",
@@ -183,6 +187,7 @@
     "freqMonthly": "Mensuel",
     "compensation": "récompense",
     "paymentDay": "Jour de paiement",
+
     "createTeacher": "créer un enseignant",
     "payrollStartDate": "Date de début du cycle de paie",
     "startDateHint": "Cette date définit le début du cycle de paie de deux semaines.",
@@ -264,6 +269,7 @@
     "billingConfiguration": "Configuration de la facturation",
     "selectClassroom": "Sélectionner une salle de classe",
     "name": "Nom",
+    "unpaid": "impayé",
     "grade": "Niveau",
     "classroom": "Salle de classe",
     "createdAt": "Créé le",
@@ -412,7 +418,13 @@
     "amountDue": "Montant dû",
     "amountpaid": "Montant payé",
     "paidAt": "Payé le",
-    "noRecords": "Aucune facture trouvée"
+    "noRecords": "Aucune facture trouvée",
+    "searchPlaceholder": "Recherche par élève ou par parent",
+    "remaining": "restante",
+    "discountPercent": "Pourcentage de réduction",
+    "subtotal": "Sous-total",
+    "discount": "Remise",
+    "total": "Totale"
   },
   "settings": {
     "title": "Paramètres",

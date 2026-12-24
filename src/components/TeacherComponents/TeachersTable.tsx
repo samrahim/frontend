@@ -64,7 +64,7 @@ export function TeachersTable({
               "&:hover": { opacity: 0.8 },
             }}
           >
-            {t("teachers.name")}{" "}
+            {t("students.name")}{" "}
             {orderBy.field === TeacherOrderField.FirstName &&
               (orderBy.direction === OrderDirection.Desc ? "↓" : "↑")}
           </Box>
@@ -108,7 +108,7 @@ export function TeachersTable({
               "&:hover": { opacity: 0.8 },
             }}
           >
-            {t("teachers.createdAt")}{" "}
+            {t("students.createdAt")}{" "}
             {orderBy.field === TeacherOrderField.CreatedAt &&
               (orderBy.direction === OrderDirection.Desc ? "↓" : "↑")}
           </Box>
@@ -116,7 +116,7 @@ export function TeachersTable({
         cell: (info) => <Text>{formatDate(info.getValue())} </Text>,
       }),
       columnHelper.accessor("creator", {
-        header: () => t("teachers.createdBy"),
+        header: () => t("students.createdBy"),
         cell: (info) => {
           const creator = info.getValue();
           if (!creator) return "-";
@@ -366,7 +366,7 @@ export function TeachersTable({
                     color: "tableText",
                   }}
                 >
-                  {t("teachers.noTeachers")}
+                  {t("groups.noTeachersFound")}
                 </Box>
               </td>
             </Box>

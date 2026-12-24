@@ -65,6 +65,7 @@ query GetTeacherDetails($id: ID!) {
       gender
       active
       banned
+      hasPassword
       payrolls {
         id
         createdAt
@@ -198,4 +199,7 @@ subscription payrollUpdated {
   payrollUpdated {
     ...TeacherPayrollFields
   }
+}
+mutation updateTeacherPasswordMutation($teacherId: ID!, $newPassword: String!) {
+  adminResetTeacherPassword(teacherId: $teacherId, newPassword: $newPassword)
 }

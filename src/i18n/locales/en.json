@@ -156,8 +156,13 @@
     "nohealthconditionsreported": "No health conditions reported.",
     "healthConditionDetails": "Health Condition Details",
     "describecondition": "Describe condition...",
-    "resetForm": "Reset form"
+    "resetForm": "Reset form",
+    "studentInfo": "Student Info",
+    "billingAndTuition": "Billing & Tuition",
+    "siblingDiscountHint": "This parent already has enrolled children — consider a sibling discount:",
+    "noOtherChildren": "No other enrolled children found for this parent."
   },
+
   "teachers": {
     "paymentSectionTitle": "Payment & Salary",
     "paymentSectionSub": "Configure how this teacher will be paid and how payroll will be generated.",
@@ -258,7 +263,7 @@
     "name": "Name",
     "grade": "Grade",
     "classroom": "Classroom",
-
+    "unpaid": "Unpaid",
     "createdAt": "Created At",
     "createdBy": "Created By",
     "searchPlaceholder": "Search by group name...",
@@ -407,7 +412,13 @@
     "amountDue": "Amount due",
     "amountpaid": "Amount paid",
     "paidAt": "Paid at",
-    "noRecords": "No invoices found"
+    "noRecords": "No invoices found",
+    "searchPlaceholder": "Search by student or by parent",
+    "remaining": "Remaining",
+    "discountPercent": "Discount percentage",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total"
   },
   "settings": {
     "title": "Settings",

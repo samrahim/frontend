@@ -53,7 +53,7 @@ interface AuthContextType {
 }
 
 const fetchProfile = async (token: string): Promise<User> => {
-  const response = await fetch("http://localhost:8081/profile", {
+  const response = await fetch("http://62.171.141.151:8088/profile", {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -123,13 +123,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       let idToken = await userCredential.user.getIdToken();
       console.log("id token ", idToken);
       // console.log("Bearer ", idToken);
-      const profileResponse = await fetch(`http://localhost:8081/profile`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + idToken,
-        },
-      });
+      const profileResponse = await fetch(
+        `http://62.171.141.151:8088/profile`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + idToken,
+          },
+        }
+      );
       // console.log(profileResponse);
       if (!profileResponse.ok) {
         throw new Error("Failed to fetch profile");

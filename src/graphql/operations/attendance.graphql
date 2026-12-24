@@ -54,6 +54,7 @@ subscription attendancesUpdated {
     id
     reason
     student {
+      id
       lastName
       firstName
     }

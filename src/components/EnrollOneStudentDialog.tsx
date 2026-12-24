@@ -27,30 +27,30 @@ export function EnrollOneStudentModel({
   const [groupId, setGroupId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [discount, setDiscount] = useState<number>(0);
 
   useEffect(() => {
     studentEnrollements.map((e) => {
       console.log(e);
     });
   });
-  // --- GraphQL Queries & Mutations ---
+
   const LIMIT = 50;
   const { data: groupsData, loading: groupsLoading } = useGroupsTableQuery({
     variables: {
       offset: 0,
       limit: LIMIT,
       withTotalCount: true,
-      where: {
-        hasCourseWith: [
-          {
-            idNotIn: studentEnrollements,
-          },
-        ],
-      },
     },
+    skip: !open,
+    fetchPolicy: "cache-and-network",
     notifyOnNetworkStatusChange: true,
   });
+
+  const enrolledSet = new Set(studentEnrollements);
+
+  const groupOptions: any[] = (
+    groupsData?.groupsTable?.edges?.map((e) => e?.node).filter(Boolean) ?? []
+  ).filter((group: any) => !enrolledSet.has(group.id));
 
   const [createCourseEnrollment, { loading: isSubmitting }] =
     useCreateBulkCourseEnrollmentsMutation();
@@ -85,7 +85,6 @@ export function EnrollOneStudentModel({
               creatorID: user?.id?.toString() || "",
               startAt: startDate ? toRFC3339Nano(startDate) : undefined,
               endAt: endDate ? toRFC3339Nano(endDate) : undefined,
-              discount: discount ? discount / 100 : 0, // Convert percentage to decimal
             },
           ],
         },
@@ -101,8 +100,8 @@ export function EnrollOneStudentModel({
   };
 
   // Safe extraction of group options from GraphQL
-  const groupOptions: any[] =
-    groupsData?.groupsTable?.edges?.map((e) => e?.node).filter(Boolean) ?? [];
+  // const groupOptions: any[] =
+  //   groupsData?.groupsTable?.edges?.map((e) => e?.node).filter(Boolean) ?? [];
 
   return (
     <Box
@@ -181,22 +180,6 @@ export function EnrollOneStudentModel({
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-            />
-          </Box>
-
-          {/* Discount (%) */}
-          <Box>
-            <Label htmlFor="discount">
-              {t("enrollment.discount", "Discount (%)")}
-            </Label>
-            <Input
-              id="discount"
-              type="number"
-              min="0"
-              max="100"
-              placeholder="0"
-              value={discount || ""}
-              onChange={(e) => setDiscount(Number(e.target.value))}
             />
           </Box>
 

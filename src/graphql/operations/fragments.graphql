@@ -14,6 +14,9 @@ fragment StudentTableFields on Student {
   email
   phone
   createdAt
+  parent {
+    id
+  }
   creator {
     ...CreatorFields
   }
@@ -67,9 +70,9 @@ fragment TeacherFields on Teacher {
 fragment GroupBasicInfo on Group {
   id
   name
-  pricePerUnit
-  expected
-  billingUnit
+  #pricePerUnit
+  #expected
+  #billingUnit
   startDate
   createdAt
   updatedAt

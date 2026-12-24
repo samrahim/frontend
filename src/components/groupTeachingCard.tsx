@@ -654,7 +654,7 @@ export default function TeachingAssignmentsCard({
 
                   {!teachersLoading && filteredTeachers.length === 0 && (
                     <Box sx={{ p: 2, textAlign: "center" }}>
-                      <Text>{t("teachers.noTeachers")}</Text>
+                      <Text>{t("groups.noTeachers")}</Text>
                     </Box>
                   )}
                 </Box>

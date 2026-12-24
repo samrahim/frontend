@@ -1,0 +1,104 @@
+query StudentInvoices(
+  $first: Int
+  $after: Cursor
+  $where: StudentInvoiceWhereInput
+) {
+  studentInvoices(first: $first, after: $after, where: $where) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        amount
+        paidAmount
+        remaining
+        status
+        transactions {
+          id
+          amount
+          note
+          createdAt
+          cashier {
+            id
+            firstName
+            lastName
+          }
+        }
+        student {
+          id
+          firstName
+          lastName
+          parent {
+            firstName
+            lastName
+            id
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation updateInvoicePricing($id: ID!, $pricing: InvoicePricingInput!) {
+  updateInvoicePricing(studentID: $id, pricing: $pricing) {
+    id
+    amount
+    paidAmount
+    remaining
+    status
+    student {
+      id
+      firstName
+      lastName
+      parent {
+        firstName
+        lastName
+        id
+      }
+    }
+  }
+}
+
+mutation PayInvoice($studentID: ID!, $amount: Float!, $note: String) {
+  payInvoice(studentID: $studentID, amount: $amount, note: $note) {
+    id
+    amount
+    paidAmount
+    remaining
+    status
+  }
+}
+
+subscription onStudentInvoiceUpdated {
+  studentInvoiceUpdated {
+    id
+    amount
+    paidAmount
+    remaining
+    status
+    transactions {
+      id
+      amount
+      note
+      createdAt
+      cashier {
+        id
+        firstName
+        lastName
+      }
+    }
+    student {
+      id
+      firstName
+      lastName
+      parent {
+        firstName
+        lastName
+        id
+      }
+    }
+  }
+}

@@ -4,14 +4,18 @@ import { gql, useSubscription } from "@apollo/client";
 // 1. تعريف الـ Subscription الخاص بتحديثات وسجلات الحضور والغياب
 const ATTENDANCE_UPDATED_SUBSCRIPTION = gql`
   subscription OnAttendanceUpdated {
-    attendanceUpdated {
+    attendancesUpdated {
       id
-      studentId
-      groupId
-      sessionId
-      status
+      isPresent
       date
-      updatedAt
+      reason
+
+      student {
+        id
+        firstName
+        lastName
+      }
+      date
     }
   }
 `;
@@ -30,7 +34,7 @@ export const AttendanceSubscriptionProvider: React.FC<{
   // 2. تفعيل الاستماع اللحظي لسجلات الحضور
   useSubscription(ATTENDANCE_UPDATED_SUBSCRIPTION, {
     onData: ({ client, data }) => {
-      const updatedAttendance = data.data?.attendanceUpdated;
+      const updatedAttendance = data.data?.attendancesUpdated;
 
       if (!updatedAttendance) return;
 

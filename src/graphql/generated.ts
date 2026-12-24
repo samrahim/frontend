@@ -4664,7 +4664,7 @@ export type Mutation = {
   importTeachers: Scalars['Boolean']['output'];
   markMessageDelivered: Message;
   markMessagesSeen: Array<Message>;
-  payInvoice: Transactions;
+  payInvoice: StudentInvoice;
   replaceSessionTeacher: Session;
   replaceTeacherAssignment: TeachingAssignment;
   rescheduleExam: Scalars['Boolean']['output'];
@@ -6307,6 +6307,7 @@ export type Query = {
   studentDisponibilities: StudentDisponibilityConnection;
   studentHifdh: Array<Hifdh>;
   studentInvoice?: Maybe<StudentInvoice>;
+  studentInvoices: StudentInvoiceConnection;
   studentRecitation: Array<Recitation>;
   students: StudentConnection;
   studentsPagination?: Maybe<Array<Maybe<Student>>>;
@@ -6764,6 +6765,15 @@ export type QueryStudentHifdhArgs = {
 
 export type QueryStudentInvoiceArgs = {
   studentID: Scalars['ID']['input'];
+};
+
+
+export type QueryStudentInvoicesArgs = {
+  after?: InputMaybe<Scalars['Cursor']['input']>;
+  before?: InputMaybe<Scalars['Cursor']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  last?: InputMaybe<Scalars['Int']['input']>;
+  where?: InputMaybe<StudentInvoiceWhereInput>;
 };
 
 
@@ -8027,6 +8037,26 @@ export type StudentInvoice = Node & {
   transactions?: Maybe<Array<Transactions>>;
 };
 
+/** A connection to a list of items. */
+export type StudentInvoiceConnection = {
+  __typename?: 'StudentInvoiceConnection';
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<StudentInvoiceEdge>>>;
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo;
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output'];
+};
+
+/** An edge in a connection. */
+export type StudentInvoiceEdge = {
+  __typename?: 'StudentInvoiceEdge';
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output'];
+  /** The item at the end of the edge. */
+  node?: Maybe<StudentInvoice>;
+};
+
 /** StudentInvoiceStatus is enum for the field status */
 export enum StudentInvoiceStatus {
   Cancelled = 'cancelled',
@@ -8674,6 +8704,7 @@ export type Subscription = {
   sessionUpdated: Session;
   studentAdditionalInfoUpdated: Student;
   studentCreated: Student;
+  studentInvoiceUpdated: StudentInvoice;
   studentParentCreated: Parent;
   studentParentUpdated: Parent;
   studentPersonalInfoUpdated: Student;
@@ -12805,7 +12836,7 @@ export type UpdateattendacesMutation = { __typename?: 'Mutation', updateAttendan
 export type AttendancesUpdatedSubscriptionVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AttendancesUpdatedSubscription = { __typename?: 'Subscription', attendancesUpdated: Array<{ __typename?: 'Attendance', id: string, reason?: string | null, isPresent: boolean, student?: { __typename?: 'Student', lastName: string, firstName: string } | null, session?: { __typename?: 'Session', startAt?: any | null, endAt?: any | null, schedule: { __typename?: 'Schedule', group?: { __typename?: 'Group', name: string } | null, subject: { __typename?: 'Subject', name: string } } } | null }> };
+export type AttendancesUpdatedSubscription = { __typename?: 'Subscription', attendancesUpdated: Array<{ __typename?: 'Attendance', id: string, reason?: string | null, isPresent: boolean, student?: { __typename?: 'Student', id: string, lastName: string, firstName: string } | null, session?: { __typename?: 'Session', startAt?: any | null, endAt?: any | null, schedule: { __typename?: 'Schedule', group?: { __typename?: 'Group', name: string } | null, subject: { __typename?: 'Subject', name: string } } } | null }> };
 
 export type CreateClassroomMutationVariables = Exact<{
   input: CreateClassRoomInput;
@@ -12849,7 +12880,7 @@ export type DashboardDataQuery = { __typename?: 'Query', dashboardData: { __type
 
 export type CreatorFieldsFragment = { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null };
 
-export type StudentTableFieldsFragment = { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } };
+export type StudentTableFieldsFragment = { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, parent?: { __typename?: 'Parent', id: string } | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } };
 
 export type StudentPersonalInfoFragment = { __typename?: 'Student', id: string, firstName: string, lastName: string, email?: string | null, phone: string, dateOfBirth?: any | null, gender?: StudentGender | null, picture?: string | null, address?: string | null, createdAt?: any | null, updatedAt?: any | null };
 
@@ -12861,7 +12892,7 @@ export type TeacherFieldsFragment = { __typename?: 'Teacher', id: string, firstN
 
 export type GroupBasicInfoFragment = { __typename?: 'Group', id: string, name: string, startDate: any, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } };
 
-export type CourseEnrollmentFieldsFragment = { __typename?: 'CourseEnrollment', id: string, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null };
+export type CourseEnrollmentFieldsFragment = { __typename?: 'CourseEnrollment', id: string, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, parent?: { __typename?: 'Parent', id: string } | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null };
 
 export type GradeFieldsFragment = { __typename?: 'Grade', id: string };
 
@@ -12925,7 +12956,7 @@ export type GetGroupDetailsCompleteQueryVariables = Exact<{
 }>;
 
 
-export type GetGroupDetailsCompleteQuery = { __typename?: 'Query', groupDetails: { __typename?: 'Group', id: string, name: string, color?: number | null, blockStudents: boolean, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null }, academicYear?: { __typename?: 'AcademicYear', id: string, name: string, isActive: boolean } | null, grade?: { __typename?: 'Grade', id: string, name: string } | null, groupType?: { __typename?: 'GroupType', id: string, label: string } | null, course?: Array<{ __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, note?: string | null, stoppedReason?: string | null, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string, email?: string | null } | null }> | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, isReplacement: boolean, stoppedAt?: any | null, teacher?: { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } | null, subject: { __typename?: 'Subject', id: string, name: string }, schedules?: Array<{ __typename?: 'Schedule', id: string, rrule: string, startTime?: any | null, endTime?: any | null, room?: { __typename?: 'ClassRoom', name: string, id: string } | null }> | null, stoppedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null } };
+export type GetGroupDetailsCompleteQuery = { __typename?: 'Query', groupDetails: { __typename?: 'Group', id: string, name: string, color?: number | null, blockStudents: boolean, createdAt?: any | null, updatedAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null }, academicYear?: { __typename?: 'AcademicYear', id: string, name: string, isActive: boolean } | null, grade?: { __typename?: 'Grade', id: string, name: string } | null, groupType?: { __typename?: 'GroupType', id: string, label: string } | null, course?: Array<{ __typename?: 'CourseEnrollment', id: string, startAt?: any | null, endAt?: any | null, stopped?: boolean | null, note?: string | null, stoppedReason?: string | null, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string, email?: string | null } | null }> | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, isReplacement: boolean, stoppedAt?: any | null, trackInvoices: boolean, teacher?: { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } | null, subject: { __typename?: 'Subject', id: string, name: string }, schedules?: Array<{ __typename?: 'Schedule', id: string, rrule: string, startTime?: any | null, endTime?: any | null, room?: { __typename?: 'ClassRoom', name: string, id: string } | null }> | null, stoppedBy?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null } };
 
 export type CreateGroupMutationVariables = Exact<{
   input: CreateGroupInput;
@@ -12979,7 +13010,6 @@ export type GetAcademicYearsQuery = { __typename?: 'Query', academicYears: { __t
 
 export type CreateBulkCourseEnrollmentsMutationVariables = Exact<{
   inputs: Array<CreateCourseEnrollmentInput> | CreateCourseEnrollmentInput;
-  fragmentPrice?: InputMaybe<Scalars['Float']['input']>;
 }>;
 
 
@@ -13056,14 +13086,14 @@ export type CreateParentMutationVariables = Exact<{
 }>;
 
 
-export type CreateParentMutation = { __typename?: 'Mutation', createParent: { __typename?: 'Parent', firstName: string, lastName: string, phones?: Array<string> | null, id: string, familyMember: { __typename?: 'FamilyMember', id: string, type: string } } };
+export type CreateParentMutation = { __typename?: 'Mutation', createParent: { __typename?: 'Parent', firstName: string, lastName: string, phones?: Array<string> | null, id: string, children?: Array<{ __typename?: 'Student', id: string, firstName: string, lastName: string }> | null, familyMember: { __typename?: 'FamilyMember', id: string, type: string } } };
 
 export type ParentQueryVariables = Exact<{
   where: ParentWhereInput;
 }>;
 
 
-export type ParentQuery = { __typename?: 'Query', parents: { __typename?: 'ParentConnection', edges?: Array<{ __typename?: 'ParentEdge', node?: { __typename?: 'Parent', id: string, firstName: string, lastName: string, phones?: Array<string> | null, familyMember: { __typename?: 'FamilyMember', id: string, type: string } } | null } | null> | null } };
+export type ParentQuery = { __typename?: 'Query', parents: { __typename?: 'ParentConnection', edges?: Array<{ __typename?: 'ParentEdge', node?: { __typename?: 'Parent', id: string, firstName: string, lastName: string, phones?: Array<string> | null, children?: Array<{ __typename?: 'Student', id: string, firstName: string, lastName: string }> | null, familyMember: { __typename?: 'FamilyMember', id: string, type: string } } | null } | null> | null } };
 
 export type CreateFamilyMemberMutationVariables = Exact<{
   input: CreateFamilyMemberInput;
@@ -13136,7 +13166,7 @@ export type OnRecitaionUpdatedSubscription = { __typename?: 'Subscription', reci
 export type SchoolQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type SchoolQuery = { __typename?: 'Query', infos: { __typename?: 'InfoConnection', edges?: Array<{ __typename?: 'InfoEdge', node?: { __typename?: 'Info', id: string, logo: string, name: string, address: string, email: string, holidays?: Array<{ __typename?: 'Holiday', name: string, date: any, isWorkingDay: boolean }> | null } | null } | null> | null } };
+export type SchoolQuery = { __typename?: 'Query', infos: { __typename?: 'InfoConnection', edges?: Array<{ __typename?: 'InfoEdge', node?: { __typename?: 'Info', id: string, logo: string, name: string, address: string, email: string, defaultschoolfee: number, holidays?: Array<{ __typename?: 'Holiday', name: string, date: any, isWorkingDay: boolean }> | null } | null } | null> | null } };
 
 export type UpdateinfoMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -13250,6 +13280,37 @@ export type SessionUpdatedSubscriptionVariables = Exact<{ [key: string]: never; 
 
 export type SessionUpdatedSubscription = { __typename?: 'Subscription', sessionUpdated: { __typename?: 'Session', id: string, startAt?: any | null, endAt?: any | null, durationMin: number, free: boolean, canceled?: boolean | null, meetURL?: string | null, schedule: { __typename?: 'Schedule', id: string, rrule: string, subject: { __typename?: 'Subject', id: string, name: string }, group?: { __typename?: 'Group', id: string, name: string, color?: number | null } | null, assignment?: { __typename?: 'TeachingAssignment', id: string, teacher?: { __typename?: 'Teacher', id: string, firstName: string, lastName: string, email?: string | null } | null } | null }, class?: { __typename?: 'ClassRoom', id: string, name: string } | null, enrollments?: Array<{ __typename?: 'CourseEnrollment', id: string, student?: { __typename?: 'Student', id: string, firstName: string, lastName: string } | null }> | null } };
 
+export type StudentInvoicesQueryVariables = Exact<{
+  first?: InputMaybe<Scalars['Int']['input']>;
+  after?: InputMaybe<Scalars['Cursor']['input']>;
+  where?: InputMaybe<StudentInvoiceWhereInput>;
+}>;
+
+
+export type StudentInvoicesQuery = { __typename?: 'Query', studentInvoices: { __typename?: 'StudentInvoiceConnection', totalCount: number, pageInfo: { __typename?: 'PageInfo', hasNextPage: boolean, endCursor?: any | null }, edges?: Array<{ __typename?: 'StudentInvoiceEdge', node?: { __typename?: 'StudentInvoice', id: string, amount: number, paidAmount: number, remaining: number, status: StudentInvoiceStatus, transactions?: Array<{ __typename?: 'Transactions', id: string, amount: number, note?: string | null, createdAt: any, cashier?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null, student: { __typename?: 'Student', id: string, firstName: string, lastName: string, parent?: { __typename?: 'Parent', firstName: string, lastName: string, id: string } | null } } | null } | null> | null } };
+
+export type UpdateInvoicePricingMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  pricing: InvoicePricingInput;
+}>;
+
+
+export type UpdateInvoicePricingMutation = { __typename?: 'Mutation', updateInvoicePricing: { __typename?: 'StudentInvoice', id: string, amount: number, paidAmount: number, remaining: number, status: StudentInvoiceStatus, student: { __typename?: 'Student', id: string, firstName: string, lastName: string, parent?: { __typename?: 'Parent', firstName: string, lastName: string, id: string } | null } } };
+
+export type PayInvoiceMutationVariables = Exact<{
+  studentID: Scalars['ID']['input'];
+  amount: Scalars['Float']['input'];
+  note?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type PayInvoiceMutation = { __typename?: 'Mutation', payInvoice: { __typename?: 'StudentInvoice', id: string, amount: number, paidAmount: number, remaining: number, status: StudentInvoiceStatus } };
+
+export type OnStudentInvoiceUpdatedSubscriptionVariables = Exact<{ [key: string]: never; }>;
+
+
+export type OnStudentInvoiceUpdatedSubscription = { __typename?: 'Subscription', studentInvoiceUpdated: { __typename?: 'StudentInvoice', id: string, amount: number, paidAmount: number, remaining: number, status: StudentInvoiceStatus, transactions?: Array<{ __typename?: 'Transactions', id: string, amount: number, note?: string | null, createdAt: any, cashier?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null }> | null, student: { __typename?: 'Student', id: string, firstName: string, lastName: string, parent?: { __typename?: 'Parent', firstName: string, lastName: string, id: string } | null } } };
+
 export type StudentsTableQueryVariables = Exact<{
   offset: Scalars['Int']['input'];
   limit: Scalars['Int']['input'];
@@ -13259,24 +13320,16 @@ export type StudentsTableQueryVariables = Exact<{
 }>;
 
 
-export type StudentsTableQuery = { __typename?: 'Query', studentsTable?: { __typename?: 'StudentConnection', totalCount?: number, edges?: Array<{ __typename?: 'StudentEdge', node?: { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null } | null> | null } | null };
+export type StudentsTableQuery = { __typename?: 'Query', studentsTable?: { __typename?: 'StudentConnection', totalCount?: number, edges?: Array<{ __typename?: 'StudentEdge', node?: { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, parent?: { __typename?: 'Parent', id: string } | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } | null } | null> | null } | null };
 
 export type CreateStudentMutationVariables = Exact<{
-  firstName: Scalars['String']['input'];
-  lastName: Scalars['String']['input'];
-  email: Scalars['String']['input'];
-  phone: Scalars['String']['input'];
-  dateOfBirth: Scalars['Time']['input'];
-  gender: StudentGender;
-  creatorID: Scalars['ID']['input'];
-  address?: InputMaybe<Scalars['String']['input']>;
-  isSick?: InputMaybe<Scalars['Boolean']['input']>;
-  healthNote?: InputMaybe<Scalars['String']['input']>;
-  parentID: Scalars['ID']['input'];
+  input: CreateStudentInput;
+  pricing: InvoicePricingInput;
+  file?: InputMaybe<Scalars['Upload']['input']>;
 }>;
 
 
-export type CreateStudentMutation = { __typename?: 'Mutation', createStudent: { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
+export type CreateStudentMutation = { __typename?: 'Mutation', createStudent: { __typename?: 'Student', id: string, firstName: string, lastName: string, picture?: string | null, email?: string | null, phone: string, createdAt?: any | null, parent?: { __typename?: 'Parent', id: string } | null, creator: { __typename?: 'User', id: string, firstName: string, lastName: string, email?: string | null, picture?: string | null } } };
 
 export type UpdateStudentMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -13394,11 +13447,6 @@ export type EnrollemntInfoQueryVariables = Exact<{
 
 export type EnrollemntInfoQuery = { __typename?: 'Query', courseEnrollments: { __typename?: 'CourseEnrollmentConnection', edges?: Array<{ __typename?: 'CourseEnrollmentEdge', node?: { __typename?: 'CourseEnrollment', startAt?: any | null, endAt?: any | null, note?: string | null, student?: { __typename?: 'Student', firstName: string, lastName: string, id: string } | null, group: { __typename?: 'Group', id: string, name: string, color?: number | null } } | null } | null> | null } };
 
-export type SeedStudentsMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SeedStudentsMutation = { __typename?: 'Mutation', seedStudents: boolean };
-
 export type CreateSubjectMutationVariables = Exact<{
   input: CreateSubjectInput;
 }>;
@@ -13453,7 +13501,6 @@ export type GetTeachersQuery = { __typename?: 'Query', teachers: { __typename?: 
 
 export type CreateTeacherMutationVariables = Exact<{
   input: CreateTeacherInput;
-  password?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -13520,7 +13567,7 @@ export type GetTeacherDetailsQuery = { __typename?: 'Query', node?:
     | { __typename?: 'StudentInvoice' }
     | { __typename?: 'Subject' }
     | { __typename?: 'Tag' }
-    | { __typename?: 'Teacher', id: string, firstName: string, lastName: string, createdAt?: any | null, address?: string | null, email?: string | null, phone: string, dateOfBirth?: any | null, description?: string | null, paymentType: TeacherPaymentType, paymentAmount: number, paymentFrequency: TeacherPaymentFrequency, picture?: string | null, gender?: TeacherGender | null, active: boolean, hasPassword: boolean, banned: boolean, payrolls?: Array<{ __typename?: 'TeacherPayroll', id: string, createdAt?: any | null, updatedAt?: any | null, status: TeacherPayrollStatus }> | null, creator?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null, prefSubject?: { __typename?: 'Subject', id: string, name: string } | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, stoppedAt?: any | null, subject: { __typename?: 'Subject', id: string, name: string }, group: { __typename?: 'Group', id: string, name: string }, assignedBy: { __typename?: 'User', id: string, firstName: string, lastName: string } }> | null }
+    | { __typename?: 'Teacher', id: string, firstName: string, lastName: string, createdAt?: any | null, address?: string | null, email?: string | null, phone: string, dateOfBirth?: any | null, description?: string | null, paymentType: TeacherPaymentType, paymentAmount: number, paymentFrequency: TeacherPaymentFrequency, picture?: string | null, gender?: TeacherGender | null, active: boolean, banned: boolean, hasPassword: boolean, payrolls?: Array<{ __typename?: 'TeacherPayroll', id: string, createdAt?: any | null, updatedAt?: any | null, status: TeacherPayrollStatus }> | null, creator?: { __typename?: 'User', id: string, firstName: string, lastName: string } | null, prefSubject?: { __typename?: 'Subject', id: string, name: string } | null, assignments?: Array<{ __typename?: 'TeachingAssignment', id: string, assignedAt: any, stoppedAt?: any | null, subject: { __typename?: 'Subject', id: string, name: string }, group: { __typename?: 'Group', id: string, name: string }, assignedBy: { __typename?: 'User', id: string, firstName: string, lastName: string } }> | null }
     | { __typename?: 'TeacherPayment' }
     | { __typename?: 'TeacherPayroll' }
     | { __typename?: 'TeacherPayrollItem' }
@@ -13580,13 +13627,13 @@ export type PayrollUpdatedSubscriptionVariables = Exact<{ [key: string]: never; 
 
 export type PayrollUpdatedSubscription = { __typename?: 'Subscription', payrollUpdated: { __typename?: 'TeacherPayroll', id: string, createdAt?: any | null, periodStart: any, periodEnd: any, grossAmount: number, note?: string | null, status: TeacherPayrollStatus, deductionAmount: number, bonusAmount: number, teacher: { __typename?: 'Teacher', firstName: string, lastName: string, id: string }, items?: Array<{ __typename?: 'TeacherPayrollItem', unitPrice: number, quantity: number, sessions?: Array<{ __typename?: 'Session', id: string, startAt?: any | null, endAt?: any | null, durationMin: number, schedule: { __typename?: 'Schedule', subject: { __typename?: 'Subject', name: string } } }> | null, assignment?: { __typename?: 'TeachingAssignment', assignedAt: any, assignedBy: { __typename?: 'User', firstName: string, lastName: string, id: string }, group: { __typename?: 'Group', name: string, id: string } } | null }> | null } };
 
-export type UpdateTeacherPasswprdMutationVariables = Exact<{
-  newPassword: Scalars['String']['input'];
+export type UpdateTeacherPasswordMutationMutationVariables = Exact<{
   teacherId: Scalars['ID']['input'];
+  newPassword: Scalars['String']['input'];
 }>;
 
 
-export type UpdateTeacherPasswprdMutation = { __typename?: 'Mutation', adminResetTeacherPassword: boolean };
+export type UpdateTeacherPasswordMutationMutation = { __typename?: 'Mutation', adminResetTeacherPassword: boolean };
 
 export type CreateTransactionMutationVariables = Exact<{
   input: CreateTransactionsInput;
@@ -13753,6 +13800,9 @@ export const StudentTableFieldsFragmentDoc = gql`
   email
   phone
   createdAt
+  parent {
+    id
+  }
   creator {
     ...CreatorFields
   }
@@ -14025,6 +14075,7 @@ export const AttendancesUpdatedDocument = gql`
     id
     reason
     student {
+      id
       lastName
       firstName
     }
@@ -14659,6 +14710,7 @@ export const GetGroupDetailsCompleteDocument = gql`
       assignedAt
       isReplacement
       stoppedAt
+      trackInvoices
       teacher {
         id
         firstName
@@ -15013,8 +15065,8 @@ export type GetAcademicYearsLazyQueryHookResult = ReturnType<typeof useGetAcadem
 export type GetAcademicYearsSuspenseQueryHookResult = ReturnType<typeof useGetAcademicYearsSuspenseQuery>;
 export type GetAcademicYearsQueryResult = Apollo.QueryResult<GetAcademicYearsQuery, GetAcademicYearsQueryVariables>;
 export const CreateBulkCourseEnrollmentsDocument = gql`
-    mutation CreateBulkCourseEnrollments($inputs: [CreateCourseEnrollmentInput!]!, $fragmentPrice: Float) {
-  createBulkCourseEnrollments(inputs: $inputs, fragmentPrice: $fragmentPrice) {
+    mutation CreateBulkCourseEnrollments($inputs: [CreateCourseEnrollmentInput!]!) {
+  createBulkCourseEnrollments(inputs: $inputs) {
     id
     student {
       id
@@ -15043,7 +15095,6 @@ export type CreateBulkCourseEnrollmentsMutationFn = Apollo.MutationFunction<Crea
  * const [createBulkCourseEnrollmentsMutation, { data, loading, error }] = useCreateBulkCourseEnrollmentsMutation({
  *   variables: {
  *      inputs: // value for 'inputs'
- *      fragmentPrice: // value for 'fragmentPrice'
  *   },
  * });
  */
@@ -15523,6 +15574,11 @@ export const CreateParentDocument = gql`
     lastName
     phones
     id
+    children {
+      id
+      firstName
+      lastName
+    }
     familyMember {
       id
       type
@@ -15565,6 +15621,11 @@ export const ParentDocument = gql`
         firstName
         lastName
         phones
+        children {
+          id
+          firstName
+          lastName
+        }
         familyMember {
           id
           type
@@ -16057,6 +16118,7 @@ export const SchoolDocument = gql`
         name
         address
         email
+        defaultschoolfee
         holidays {
           name
           date
@@ -16767,6 +16829,226 @@ export function useSessionUpdatedSubscription(baseOptions?: ApolloReactHooks.Sub
       }
 export type SessionUpdatedSubscriptionHookResult = ReturnType<typeof useSessionUpdatedSubscription>;
 export type SessionUpdatedSubscriptionResult = Apollo.SubscriptionResult<SessionUpdatedSubscription>;
+export const StudentInvoicesDocument = gql`
+    query StudentInvoices($first: Int, $after: Cursor, $where: StudentInvoiceWhereInput) {
+  studentInvoices(first: $first, after: $after, where: $where) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        amount
+        paidAmount
+        remaining
+        status
+        transactions {
+          id
+          amount
+          note
+          createdAt
+          cashier {
+            id
+            firstName
+            lastName
+          }
+        }
+        student {
+          id
+          firstName
+          lastName
+          parent {
+            firstName
+            lastName
+            id
+          }
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useStudentInvoicesQuery__
+ *
+ * To run a query within a React component, call `useStudentInvoicesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useStudentInvoicesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStudentInvoicesQuery({
+ *   variables: {
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useStudentInvoicesQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<StudentInvoicesQuery, StudentInvoicesQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<StudentInvoicesQuery, StudentInvoicesQueryVariables>(StudentInvoicesDocument, options);
+      }
+export function useStudentInvoicesLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<StudentInvoicesQuery, StudentInvoicesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<StudentInvoicesQuery, StudentInvoicesQueryVariables>(StudentInvoicesDocument, options);
+        }
+// @ts-ignore
+export function useStudentInvoicesSuspenseQuery(baseOptions?: ApolloReactHooks.SuspenseQueryHookOptions<StudentInvoicesQuery, StudentInvoicesQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<StudentInvoicesQuery, StudentInvoicesQueryVariables>;
+export function useStudentInvoicesSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<StudentInvoicesQuery, StudentInvoicesQueryVariables>): ApolloReactHooks.UseSuspenseQueryResult<StudentInvoicesQuery | undefined, StudentInvoicesQueryVariables>;
+export function useStudentInvoicesSuspenseQuery(baseOptions?: ApolloReactHooks.SkipToken | ApolloReactHooks.SuspenseQueryHookOptions<StudentInvoicesQuery, StudentInvoicesQueryVariables>) {
+          const options = baseOptions === ApolloReactHooks.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useSuspenseQuery<StudentInvoicesQuery, StudentInvoicesQueryVariables>(StudentInvoicesDocument, options);
+        }
+export type StudentInvoicesQueryHookResult = ReturnType<typeof useStudentInvoicesQuery>;
+export type StudentInvoicesLazyQueryHookResult = ReturnType<typeof useStudentInvoicesLazyQuery>;
+export type StudentInvoicesSuspenseQueryHookResult = ReturnType<typeof useStudentInvoicesSuspenseQuery>;
+export type StudentInvoicesQueryResult = Apollo.QueryResult<StudentInvoicesQuery, StudentInvoicesQueryVariables>;
+export const UpdateInvoicePricingDocument = gql`
+    mutation updateInvoicePricing($id: ID!, $pricing: InvoicePricingInput!) {
+  updateInvoicePricing(studentID: $id, pricing: $pricing) {
+    id
+    amount
+    paidAmount
+    remaining
+    status
+    student {
+      id
+      firstName
+      lastName
+      parent {
+        firstName
+        lastName
+        id
+      }
+    }
+  }
+}
+    `;
+export type UpdateInvoicePricingMutationFn = Apollo.MutationFunction<UpdateInvoicePricingMutation, UpdateInvoicePricingMutationVariables>;
+
+/**
+ * __useUpdateInvoicePricingMutation__
+ *
+ * To run a mutation, you first call `useUpdateInvoicePricingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateInvoicePricingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateInvoicePricingMutation, { data, loading, error }] = useUpdateInvoicePricingMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      pricing: // value for 'pricing'
+ *   },
+ * });
+ */
+export function useUpdateInvoicePricingMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UpdateInvoicePricingMutation, UpdateInvoicePricingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<UpdateInvoicePricingMutation, UpdateInvoicePricingMutationVariables>(UpdateInvoicePricingDocument, options);
+      }
+export type UpdateInvoicePricingMutationHookResult = ReturnType<typeof useUpdateInvoicePricingMutation>;
+export type UpdateInvoicePricingMutationResult = Apollo.MutationResult<UpdateInvoicePricingMutation>;
+export type UpdateInvoicePricingMutationOptions = Apollo.BaseMutationOptions<UpdateInvoicePricingMutation, UpdateInvoicePricingMutationVariables>;
+export const PayInvoiceDocument = gql`
+    mutation PayInvoice($studentID: ID!, $amount: Float!, $note: String) {
+  payInvoice(studentID: $studentID, amount: $amount, note: $note) {
+    id
+    amount
+    paidAmount
+    remaining
+    status
+  }
+}
+    `;
+export type PayInvoiceMutationFn = Apollo.MutationFunction<PayInvoiceMutation, PayInvoiceMutationVariables>;
+
+/**
+ * __usePayInvoiceMutation__
+ *
+ * To run a mutation, you first call `usePayInvoiceMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `usePayInvoiceMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [payInvoiceMutation, { data, loading, error }] = usePayInvoiceMutation({
+ *   variables: {
+ *      studentID: // value for 'studentID'
+ *      amount: // value for 'amount'
+ *      note: // value for 'note'
+ *   },
+ * });
+ */
+export function usePayInvoiceMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<PayInvoiceMutation, PayInvoiceMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<PayInvoiceMutation, PayInvoiceMutationVariables>(PayInvoiceDocument, options);
+      }
+export type PayInvoiceMutationHookResult = ReturnType<typeof usePayInvoiceMutation>;
+export type PayInvoiceMutationResult = Apollo.MutationResult<PayInvoiceMutation>;
+export type PayInvoiceMutationOptions = Apollo.BaseMutationOptions<PayInvoiceMutation, PayInvoiceMutationVariables>;
+export const OnStudentInvoiceUpdatedDocument = gql`
+    subscription onStudentInvoiceUpdated {
+  studentInvoiceUpdated {
+    id
+    amount
+    paidAmount
+    remaining
+    status
+    transactions {
+      id
+      amount
+      note
+      createdAt
+      cashier {
+        id
+        firstName
+        lastName
+      }
+    }
+    student {
+      id
+      firstName
+      lastName
+      parent {
+        firstName
+        lastName
+        id
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useOnStudentInvoiceUpdatedSubscription__
+ *
+ * To run a query within a React component, call `useOnStudentInvoiceUpdatedSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useOnStudentInvoiceUpdatedSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useOnStudentInvoiceUpdatedSubscription({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useOnStudentInvoiceUpdatedSubscription(baseOptions?: ApolloReactHooks.SubscriptionHookOptions<OnStudentInvoiceUpdatedSubscription, OnStudentInvoiceUpdatedSubscriptionVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useSubscription<OnStudentInvoiceUpdatedSubscription, OnStudentInvoiceUpdatedSubscriptionVariables>(OnStudentInvoiceUpdatedDocument, options);
+      }
+export type OnStudentInvoiceUpdatedSubscriptionHookResult = ReturnType<typeof useOnStudentInvoiceUpdatedSubscription>;
+export type OnStudentInvoiceUpdatedSubscriptionResult = Apollo.SubscriptionResult<OnStudentInvoiceUpdatedSubscription>;
 export const StudentsTableDocument = gql`
     query StudentsTable($offset: Int!, $limit: Int!, $orderBy: StudentOrder, $where: StudentWhereInput, $withTotalCount: Boolean!) {
   studentsTable(
@@ -16826,10 +17108,8 @@ export type StudentsTableLazyQueryHookResult = ReturnType<typeof useStudentsTabl
 export type StudentsTableSuspenseQueryHookResult = ReturnType<typeof useStudentsTableSuspenseQuery>;
 export type StudentsTableQueryResult = Apollo.QueryResult<StudentsTableQuery, StudentsTableQueryVariables>;
 export const CreateStudentDocument = gql`
-    mutation CreateStudent($firstName: String!, $lastName: String!, $email: String!, $phone: String!, $dateOfBirth: Time!, $gender: StudentGender!, $creatorID: ID!, $address: String, $isSick: Boolean, $healthNote: String, $parentID: ID!) {
-  createStudent(
-    input: {firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, dateOfBirth: $dateOfBirth, gender: $gender, creatorID: $creatorID, address: $address, isSick: $isSick, healthNote: $healthNote, parentID: $parentID}
-  ) {
+    mutation createStudent($input: CreateStudentInput!, $pricing: InvoicePricingInput!, $file: Upload) {
+  createStudent(input: $input, pricing: $pricing, file: $file) {
     ...StudentTableFields
   }
 }
@@ -16849,17 +17129,9 @@ export type CreateStudentMutationFn = Apollo.MutationFunction<CreateStudentMutat
  * @example
  * const [createStudentMutation, { data, loading, error }] = useCreateStudentMutation({
  *   variables: {
- *      firstName: // value for 'firstName'
- *      lastName: // value for 'lastName'
- *      email: // value for 'email'
- *      phone: // value for 'phone'
- *      dateOfBirth: // value for 'dateOfBirth'
- *      gender: // value for 'gender'
- *      creatorID: // value for 'creatorID'
- *      address: // value for 'address'
- *      isSick: // value for 'isSick'
- *      healthNote: // value for 'healthNote'
- *      parentID: // value for 'parentID'
+ *      input: // value for 'input'
+ *      pricing: // value for 'pricing'
+ *      file: // value for 'file'
  *   },
  * });
  */
@@ -17320,36 +17592,6 @@ export type EnrollemntInfoQueryHookResult = ReturnType<typeof useEnrollemntInfoQ
 export type EnrollemntInfoLazyQueryHookResult = ReturnType<typeof useEnrollemntInfoLazyQuery>;
 export type EnrollemntInfoSuspenseQueryHookResult = ReturnType<typeof useEnrollemntInfoSuspenseQuery>;
 export type EnrollemntInfoQueryResult = Apollo.QueryResult<EnrollemntInfoQuery, EnrollemntInfoQueryVariables>;
-export const SeedStudentsDocument = gql`
-    mutation seedStudents {
-  seedStudents(count: 50)
-}
-    `;
-export type SeedStudentsMutationFn = Apollo.MutationFunction<SeedStudentsMutation, SeedStudentsMutationVariables>;
-
-/**
- * __useSeedStudentsMutation__
- *
- * To run a mutation, you first call `useSeedStudentsMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useSeedStudentsMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [seedStudentsMutation, { data, loading, error }] = useSeedStudentsMutation({
- *   variables: {
- *   },
- * });
- */
-export function useSeedStudentsMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<SeedStudentsMutation, SeedStudentsMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<SeedStudentsMutation, SeedStudentsMutationVariables>(SeedStudentsDocument, options);
-      }
-export type SeedStudentsMutationHookResult = ReturnType<typeof useSeedStudentsMutation>;
-export type SeedStudentsMutationResult = Apollo.MutationResult<SeedStudentsMutation>;
-export type SeedStudentsMutationOptions = Apollo.BaseMutationOptions<SeedStudentsMutation, SeedStudentsMutationVariables>;
 export const CreateSubjectDocument = gql`
     mutation createSubject($input: CreateSubjectInput!) {
   createSubject(input: $input) {
@@ -17663,8 +17905,8 @@ export type GetTeachersLazyQueryHookResult = ReturnType<typeof useGetTeachersLaz
 export type GetTeachersSuspenseQueryHookResult = ReturnType<typeof useGetTeachersSuspenseQuery>;
 export type GetTeachersQueryResult = Apollo.QueryResult<GetTeachersQuery, GetTeachersQueryVariables>;
 export const CreateTeacherDocument = gql`
-    mutation createTeacher($input: CreateTeacherInput!, $password: String) {
-  createTeacher(input: $input, password: $password) {
+    mutation createTeacher($input: CreateTeacherInput!) {
+  createTeacher(input: $input) {
     ...TeacherFields
   }
 }
@@ -17685,7 +17927,6 @@ export type CreateTeacherMutationFn = Apollo.MutationFunction<CreateTeacherMutat
  * const [createTeacherMutation, { data, loading, error }] = useCreateTeacherMutation({
  *   variables: {
  *      input: // value for 'input'
- *      password: // value for 'password'
  *   },
  * });
  */
@@ -17780,8 +18021,8 @@ export const GetTeacherDetailsDocument = gql`
       picture
       gender
       active
-      hasPassword
       banned
+      hasPassword
       payrolls {
         id
         createdAt
@@ -18134,38 +18375,38 @@ export function usePayrollUpdatedSubscription(baseOptions?: ApolloReactHooks.Sub
       }
 export type PayrollUpdatedSubscriptionHookResult = ReturnType<typeof usePayrollUpdatedSubscription>;
 export type PayrollUpdatedSubscriptionResult = Apollo.SubscriptionResult<PayrollUpdatedSubscription>;
-export const UpdateTeacherPasswprdDocument = gql`
-    mutation updateTeacherPasswprd($newPassword: String!, $teacherId: ID!) {
-  adminResetTeacherPassword(newPassword: $newPassword, teacherId: $teacherId)
+export const UpdateTeacherPasswordMutationDocument = gql`
+    mutation updateTeacherPasswordMutation($teacherId: ID!, $newPassword: String!) {
+  adminResetTeacherPassword(teacherId: $teacherId, newPassword: $newPassword)
 }
     `;
-export type UpdateTeacherPasswprdMutationFn = Apollo.MutationFunction<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>;
+export type UpdateTeacherPasswordMutationMutationFn = Apollo.MutationFunction<UpdateTeacherPasswordMutationMutation, UpdateTeacherPasswordMutationMutationVariables>;
 
 /**
- * __useUpdateTeacherPasswprdMutation__
+ * __useUpdateTeacherPasswordMutationMutation__
  *
- * To run a mutation, you first call `useUpdateTeacherPasswprdMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateTeacherPasswprdMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useUpdateTeacherPasswordMutationMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateTeacherPasswordMutationMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [updateTeacherPasswprdMutation, { data, loading, error }] = useUpdateTeacherPasswprdMutation({
+ * const [updateTeacherPasswordMutationMutation, { data, loading, error }] = useUpdateTeacherPasswordMutationMutation({
  *   variables: {
- *      newPassword: // value for 'newPassword'
  *      teacherId: // value for 'teacherId'
+ *      newPassword: // value for 'newPassword'
  *   },
  * });
  */
-export function useUpdateTeacherPasswprdMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>) {
+export function useUpdateTeacherPasswordMutationMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UpdateTeacherPasswordMutationMutation, UpdateTeacherPasswordMutationMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>(UpdateTeacherPasswprdDocument, options);
+        return ApolloReactHooks.useMutation<UpdateTeacherPasswordMutationMutation, UpdateTeacherPasswordMutationMutationVariables>(UpdateTeacherPasswordMutationDocument, options);
       }
-export type UpdateTeacherPasswprdMutationHookResult = ReturnType<typeof useUpdateTeacherPasswprdMutation>;
-export type UpdateTeacherPasswprdMutationResult = Apollo.MutationResult<UpdateTeacherPasswprdMutation>;
-export type UpdateTeacherPasswprdMutationOptions = Apollo.BaseMutationOptions<UpdateTeacherPasswprdMutation, UpdateTeacherPasswprdMutationVariables>;
+export type UpdateTeacherPasswordMutationMutationHookResult = ReturnType<typeof useUpdateTeacherPasswordMutationMutation>;
+export type UpdateTeacherPasswordMutationMutationResult = Apollo.MutationResult<UpdateTeacherPasswordMutationMutation>;
+export type UpdateTeacherPasswordMutationMutationOptions = Apollo.BaseMutationOptions<UpdateTeacherPasswordMutationMutation, UpdateTeacherPasswordMutationMutationVariables>;
 export const CreateTransactionDocument = gql`
     mutation createTransaction($input: CreateTransactionsInput!) {
   createTransaction(input: $input) {

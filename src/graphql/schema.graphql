@@ -5345,7 +5345,7 @@ type Mutation {
   seedStudents(count: Int!): Boolean!
   createStudentDisponibility(input: CreateStudentDisponibilityInput!): StudentDisponibility!
   updateStudentDisponibility(id: ID!, updator: ID!, input: UpdateStudentDisponibilityInput!): StudentDisponibility!
-  payInvoice(studentID: ID!, amount: Float!, note: String): Transactions!
+  payInvoice(studentID: ID!, amount: Float!, note: String): StudentInvoice!
   updateInvoicePricing(studentID: ID!, pricing: InvoicePricingInput!): StudentInvoice!
   createSubject(input: CreateSubjectInput!): Subject!
   updateSubject(id: ID!, updator: ID!, input: UpdateSubjectInput!): Subject!
@@ -6875,6 +6875,24 @@ type Query {
     """
     where: StudentDisponibilityWhereInput
   ): StudentDisponibilityConnection!
+  studentInvoices(
+    """Returns the elements in the list that come after the specified cursor."""
+    after: Cursor
+
+    """Returns the first _n_ elements from the list."""
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """Returns the last _n_ elements from the list."""
+    last: Int
+
+    """Filtering options for StudentInvoices returned from the connection."""
+    where: StudentInvoiceWhereInput
+  ): StudentInvoiceConnection!
   subjects(
     """Returns the elements in the list that come after the specified cursor."""
     after: Cursor
@@ -8416,6 +8434,27 @@ type StudentInvoice implements Node {
   remaining: Float!
 }
 
+"""A connection to a list of items."""
+type StudentInvoiceConnection {
+  """A list of edges."""
+  edges: [StudentInvoiceEdge]
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+"""An edge in a connection."""
+type StudentInvoiceEdge {
+  """The item at the end of the edge."""
+  node: StudentInvoice
+
+  """A cursor for use in pagination."""
+  cursor: Cursor!
+}
+
 """StudentInvoiceStatus is enum for the field status"""
 enum StudentInvoiceStatus {
   unpaid
@@ -9132,6 +9171,7 @@ type Subscription {
   studentScholarInfoCreated(id: ID!): Student!
   studentAdditionalInfoUpdated(id: ID!): Student!
   studentScanned: [ScanStudentResult!]
+  studentInvoiceUpdated: StudentInvoice!
   subjectCreated: Subject!
   subjectUpdated: Subject!
   tagCreated: Tag!

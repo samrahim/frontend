@@ -41,7 +41,7 @@ interface EnrollmentForm {
   startAt: string;
   endAt?: string;
   stopped: boolean;
-  discount: number;
+
   note?: string;
 }
 
@@ -125,7 +125,7 @@ const StudentEditPage: React.FC = () => {
         startAt: e.startAt,
         endAt: e.endAt ?? "",
         stopped: e.stopped ?? false,
-        discount: e.discount,
+
         note: e.note ?? "",
       })) ?? [];
 

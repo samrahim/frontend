@@ -18,7 +18,6 @@ import {
   getCoreRowModel,
 } from "@tanstack/react-table";
 import i18n from "../../i18n/i18n";
-import theme from "../../theme/theme";
 
 interface GroupsTableProps {
   limit?: number;
@@ -94,14 +93,14 @@ export function GroupsTable({ limit = 10, searchTerm = "" }: GroupsTableProps) {
             </Text>
           ),
         }),
-        columnHelper.accessor("billingUnit", {
-          header: () => t("groups.billingUnit"),
-          cell: (info) => <Text>{info.getValue() || "-"}</Text>,
-        }),
-        columnHelper.accessor("pricePerUnit", {
-          header: () => t("groups.pricePerUnit"),
-          cell: (info) => <Text>{info.getValue() || "-"}</Text>,
-        }),
+        // columnHelper.accessor("billingUnit", {
+        //   header: () => t("groups.billingUnit"),
+        //   cell: (info) => <Text>{info.getValue() || "-"}</Text>,
+        // }),
+        // columnHelper.accessor("pricePerUnit", {
+        //   header: () => t("groups.pricePerUnit"),
+        //   cell: (info) => <Text>{info.getValue() || "-"}</Text>,
+        // }),
 
         columnHelper.display({
           id: "actions",

@@ -222,9 +222,15 @@ export default function AttendanceScreen() {
   const whereFilter = buildWhereFilter();
 
   // --- 2. QUERY & SUBSCRIPTION INTEGRATION ---
+  const normalizedCursor =
+    cursor && cursor.trim().length > 0 ? cursor : undefined;
   const { data, loading, networkStatus, subscribeToMore } = useAttendencesQuery(
     {
-      variables: { first: 10, after: cursor, where: whereFilter },
+      variables: {
+        first: 10,
+        ...(normalizedCursor ? { after: normalizedCursor } : {}),
+        where: whereFilter,
+      },
       notifyOnNetworkStatusChange: true,
     }
   );

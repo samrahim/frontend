@@ -5,20 +5,20 @@ mutation createTransaction($input: CreateTransactionsInput!) {
     createdAt
     note
 
-    invoice {
-      id
-      amountDue
-      amountPaid
-      paidDate
-
-      enrollment {
-        student {
-          id
-          firstName
-          lastName
-        }
-      }
-    }
+    # invoice {
+    #   id
+    #   amountDue
+    #   amountPaid
+    #   paidDate
+    #
+    #   enrollment {
+    #     student {
+    #       id
+    #       firstName
+    #       lastName
+    #     }
+    #   }
+    # }
   }
 }
 
@@ -66,19 +66,19 @@ subscription onCreateTransacion($input: ID!) {
     createdAt
     note
 
-    invoice {
-      id
-      amountDue
-      amountPaid
-      paidDate
+    # invoice {
+    #   id
+    #   amountDue
+    #   amountPaid
+    #   paidDate
 
-      enrollment {
-        student {
-          id
-          firstName
-          lastName
-        }
-      }
-    }
+    #  enrollment {
+    #    student {
+    #      id
+    #      firstName
+    #      lastName
+    #    }
+    #  }
+    # }
   }
 }

@@ -35,7 +35,7 @@ import StudentEditPage from "./pages/EditStudentPage";
 import AttendancePage from "./pages/AttendencePage";
 
 import { CreateStudentPage } from "./pages/CreateStudentPage";
-import { InvoicesPage } from "./pages/InvoicesPage";
+// import { InvoicesPage } from "./pages/InvoicesPage";
 import { NotificationProvider } from "./providers/NotificationProvider";
 import { CreateRecitationPage } from "./components/CreateRecitation";
 import { CreateHifdhPage } from "./components/CreateHifh";
@@ -46,7 +46,7 @@ import { RecitationDetails } from "./pages/RecitationDetails";
 import TeacherEditPage from "./pages/EditTeacherPage";
 
 import { EditRecitationPage } from "./pages/EditRecitaionPage";
-import StudentEnrollmentCard from "./pages/StudentEnrollementCard";
+
 import { AttendanceApprovalsPage } from "./pages/AttendanceApprovalsPage";
 import { EditHifdhPage } from "./pages/EditHifdh";
 import { AcademicSubscriptionProvider } from "./contexts/AcademicSubscriptionProvider";
@@ -59,6 +59,7 @@ import PayrollsScreen from "./pages/PayrollsPage";
 import { PayrollDetails } from "./pages/PayrollDetails";
 import { UpdateTeacherPayroll } from "./pages/EditPayrollPage";
 import { PayrollSubscriptionProvider } from "./contexts/PayrollSubsciptionProvider";
+import { StudentInvoicesPage } from "./pages/StudentInvoicespage";
 
 Modal.setAppElement("#root");
 
@@ -118,14 +119,7 @@ function App() {
                                     </ProtectedRoute>
                                   }
                                 />
-                                <Route
-                                  path="/studentEnrollmentCard/:groupId/:studentId"
-                                  element={
-                                    <ProtectedRoute>
-                                      <StudentEnrollmentCard />
-                                    </ProtectedRoute>
-                                  }
-                                />
+
                                 <Route
                                   path="/students/edit/:id"
                                   element={
@@ -242,14 +236,23 @@ function App() {
                                     </ProtectedRoute>
                                   }
                                 />
-                                <Route
+                                {/* <Route
                                   path="/Invoicespage"
                                   element={
                                     <ProtectedRoute>
                                       <InvoicesPage />
                                     </ProtectedRoute>
                                   }
+                                /> */}
+                                <Route
+                                  path="/StudentInvoices"
+                                  element={
+                                    <ProtectedRoute>
+                                      <StudentInvoicesPage />
+                                    </ProtectedRoute>
+                                  }
                                 />
+
                                 <Route
                                   path="/student/create"
                                   element={

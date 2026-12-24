@@ -21,34 +21,12 @@ query StudentsTable(
   }
 }
 
-mutation CreateStudent(
-  $firstName: String!
-  $lastName: String!
-  $email: String!
-  $phone: String!
-  $dateOfBirth: Time!
-  $gender: StudentGender!
-  $creatorID: ID!
-  $address: String
-  $isSick: Boolean
-  $healthNote: String
-  $parentID: ID!
+mutation createStudent(
+  $input: CreateStudentInput!
+  $pricing: InvoicePricingInput!
+  $file: Upload
 ) {
-  createStudent(
-    input: {
-      firstName: $firstName
-      lastName: $lastName
-      email: $email
-      phone: $phone
-      dateOfBirth: $dateOfBirth
-      gender: $gender
-      creatorID: $creatorID
-      address: $address
-      isSick: $isSick
-      healthNote: $healthNote
-      parentID: $parentID
-    }
-  ) {
+  createStudent(input: $input, pricing: $pricing, file: $file) {
     ...StudentTableFields
   }
 }
@@ -169,7 +147,7 @@ query GetStudentDetails($id: ID!) {
         startAt
         endAt
         stopped
-        discount
+        #discount
         note
         group {
           id
@@ -234,35 +212,35 @@ query enrollemntInfo($where: CourseEnrollmentWhereInput!) {
           lastName
           id
         }
-        discount
+        #discount
         note
         group {
           id
           name
-          billingUnit
+          # billingUnit
           color
         }
-        paymentPlans {
-          amount
-          amount
-          dueDate
-          monthIndex
-        }
-        invoices {
-          id
-          amountDue
-          amountPaid
-          paidDate
-          transactions {
-            note
-            amount
-            cashier {
-              id
-              firstName
-              lastName
-            }
-          }
-        }
+        # paymentPlans {
+        #   amount
+        #   amount
+        #   dueDate
+        #   monthIndex
+        # }
+        # invoices {
+        #   id
+        #   amountDue
+        #   amountPaid
+        #   paidDate
+        #   transactions {
+        #     note
+        #     amount
+        #     cashier {
+        #       id
+        #       firstName
+        #       lastName
+        #     }
+        #   }
+        # }
       }
     }
   }

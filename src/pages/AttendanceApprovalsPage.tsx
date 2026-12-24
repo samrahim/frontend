@@ -14,7 +14,6 @@ import {
 import {
   useGetPendingAttendanceSessionsQuery,
   useUpdateattendacesMutation,
-  GetPendingAttendanceSessionsCountDocument,
 } from "../graphql/generated";
 import { PageLayout } from "../components/PageLayout";
 import { Layout } from "../components/Layout";

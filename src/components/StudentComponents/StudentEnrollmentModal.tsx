@@ -22,7 +22,7 @@ import {
 } from "../../graphql/generated";
 
 interface StudentEnrollmentModalProps {
-  isMonthly: boolean;
+  // isMonthly: boolean;
   groupId: string;
   isOpen: boolean;
   onClose: () => void;
@@ -61,14 +61,14 @@ const fieldSx = {
 } as const;
 
 export function StudentEnrollmentModal({
-  isMonthly,
+  // isMonthly,
   groupId,
   isOpen,
   onClose,
   onSuccess,
   enrolledStudentIds = [],
 }: StudentEnrollmentModalProps) {
-  const showPreview = isMonthly;
+  // const showPreview = isMonthly;
   const { t } = useTranslation();
   const [step, setStep] = useState<"select" | "preview">("select");
   const [partialPrices, setPartialPrices] = useState<Record<number, number>>(
@@ -83,7 +83,7 @@ export function StudentEnrollmentModal({
     new Date().toISOString().split("T")[0]
   );
   const [endDate, setEndDate] = useState<string>("");
-  const [discount, setDiscount] = useState<number>(0);
+  // const [discount, setDiscount] = useState<number>(0);
 
   const [
     fetchPreview,
@@ -122,7 +122,7 @@ export function StudentEnrollmentModal({
       setStep("select");
       setSelectedStudentIds(new Set());
       setPartialPrices({});
-      setDiscount(0);
+      // setDiscount(0);
       setSearchQuery("");
     }
   }, [isOpen]);
@@ -159,7 +159,7 @@ export function StudentEnrollmentModal({
     setStep("select");
     setSelectedStudentIds(new Set());
     setPartialPrices({});
-    setDiscount(0);
+    // setDiscount(0);
     setSearchQuery("");
     onClose();
   };
@@ -180,7 +180,7 @@ export function StudentEnrollmentModal({
       variables: {
         groupID: groupId,
         startAt: toRFC3339Nano(startDate),
-        discount: discount,
+        // discount: discount,
       },
     });
 
@@ -211,19 +211,19 @@ export function StudentEnrollmentModal({
           studentID: studentId,
           startAt: toRFC3339Nano(startDate),
           endAt: endDate ? toRFC3339Nano(endDate) : undefined,
-          discount: discount / 100,
+          // discount: discount / 100,
           creatorID: "1",
         })
       );
       await createBulkEnrollments({
         variables: {
           inputs: enrollmentInputs,
-          fragmentPrice,
+          // fragmentPrice,
         },
       });
       setSelectedStudentIds(new Set());
       setSearchQuery("");
-      setDiscount(0);
+      // setDiscount(0);
       setStep("select");
       setPartialPrices({});
       onSuccess?.();
@@ -353,7 +353,7 @@ export function StudentEnrollmentModal({
                     sx={fieldSx}
                   />
                 </Box>
-                <Box>
+                {/* <Box>
                   <Label
                     htmlFor="discount"
                     sx={{ fontWeight: "bold", color: "text" }}
@@ -376,7 +376,7 @@ export function StudentEnrollmentModal({
                     }
                     sx={fieldSx}
                   />
-                </Box>
+                </Box> */}
               </Grid>
 
               <Input
@@ -611,7 +611,7 @@ export function StudentEnrollmentModal({
                 {t("common.cancel")}
               </Button>
 
-              {showPreview ? (
+              {/* {showPreview ? (
                 <Button
                   onClick={handlePreview}
                   disabled={selectedStudentIds.size === 0 || previewLoading}
@@ -629,28 +629,29 @@ export function StudentEnrollmentModal({
                   {previewLoading ? "Loading..." : "Preview"}
                 </Button>
               ) : (
-                <Button
-                  onClick={handleEnroll}
-                  disabled={selectedStudentIds.size === 0 || enrollLoading}
-                  sx={{
-                    bg: "primary",
-                    color: "background",
-                    px: 3,
-                    py: 2,
-                    borderRadius: "6px",
-                    cursor:
-                      selectedStudentIds.size === 0 || enrollLoading
-                        ? "not-allowed"
-                        : "pointer",
-                    opacity:
-                      selectedStudentIds.size === 0 || enrollLoading ? 0.5 : 1,
-                  }}
-                >
-                  {enrollLoading
-                    ? "Enrolling..."
-                    : `Enroll ${selectedStudentIds.size} Student(s)`}
-                </Button>
-              )}
+                 */}
+              <Button
+                onClick={handleEnroll}
+                disabled={selectedStudentIds.size === 0 || enrollLoading}
+                sx={{
+                  bg: "primary",
+                  color: "background",
+                  px: 3,
+                  py: 2,
+                  borderRadius: "6px",
+                  cursor:
+                    selectedStudentIds.size === 0 || enrollLoading
+                      ? "not-allowed"
+                      : "pointer",
+                  opacity:
+                    selectedStudentIds.size === 0 || enrollLoading ? 0.5 : 1,
+                }}
+              >
+                {enrollLoading
+                  ? "Enrolling..."
+                  : `Enroll ${selectedStudentIds.size} Student(s)`}
+              </Button>
+              {/* )} */}
             </>
           ) : (
             <>

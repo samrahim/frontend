@@ -8,7 +8,7 @@ import {
   useStopTeacherMutation,
   TeacherPaymentType,
   TeacherPaymentFrequency,
-  useUpdateTeacherPasswprdMutation,
+  useUpdateTeacherPasswordMutationMutation,
 } from "../graphql";
 import { useEffect, useMemo, useState } from "react";
 import { Layout } from "../components/Layout";
@@ -105,7 +105,7 @@ const TeacherEditPage: React.FC = () => {
   } | null>(null);
 
   const [updateTeacherPassword, { loading: resettingPassword }] =
-    useUpdateTeacherPasswprdMutation();
+    useUpdateTeacherPasswordMutationMutation();
 
   const toInputDate = (iso?: string | null) => {
     if (!iso) return "";

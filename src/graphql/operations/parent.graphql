@@ -4,6 +4,11 @@ mutation createParent($input: CreateParentInput!) {
     lastName
     phones
     id
+    children {
+      id
+      firstName
+      lastName
+    }
     familyMember {
       id
       type
@@ -19,6 +24,11 @@ query parent($where: ParentWhereInput!) {
         firstName
         lastName
         phones
+        children {
+          id
+          firstName
+          lastName
+        }
         familyMember {
           id
           type

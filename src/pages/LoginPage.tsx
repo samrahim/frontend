@@ -60,13 +60,14 @@ export function LoginPage() {
         //   body: formData,
         // });
         //FIXME:DEV
-        const response = await fetch("http://localhost:8081/setup", {
+        const response = await fetch("http://62.171.141.151:8088/setup", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
           },
           body: formData,
         });
+        console.log(token);
 
         if (!response.ok) {
           const resData = await response.json();

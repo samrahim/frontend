@@ -195,8 +195,13 @@
     "nohealthconditionsreported": "لم يتم الإبلاغ عن أي حالات صحية.",
     "healthConditionDetails": "تفاصيل الحالة الصحية",
     "describecondition": "وصف الحالة...",
-    "resetForm": "إعادة تعيين النموذج"
+    "resetForm": "إعادة تعيين النموذج",
+    "studentInfo": "معلومات الطالب",
+    "billingAndTuition": "الفوترة والرسوم الدراسية",
+    "siblingDiscountHint": "هذا الولي لديه أبناء مسجلون بالفعل — يُنصح بالنظر في خصم الأشقاء:",
+    "noOtherChildren": "لا يوجد أبناء آخرون مسجلون لهذا الولي."
   },
+
   "teachers": {
     "paymentSectionTitle": "الدفع والراتب",
     "paymentSectionSub": "تهيئة كيفية دفع مستحقات هذا المعلم وطريقة إنتاج كشوف المرتبات.",
@@ -295,7 +300,13 @@
     "amountDue": "المبلغ المستحق",
     "amountpaid": "المبلغ المدفوع",
     "noRecords": "لم يتم العثور على سجلات الفواتير",
-    "paidAt": "تاريخ الدفع"
+    "paidAt": "تاريخ الدفع",
+    "ramaining": "المتبقي",
+    "searchPlaceholder": "البحث حسب الطالب أو حسب ولي الأمر",
+    "discountPercent": "نسبة الخصم",
+    "subtotal": "المجموع الفرعي",
+    "discount": "خصم",
+    "total": "المجموع"
   },
 
   "groups": {
@@ -311,6 +322,7 @@
     "searchPlaceholder": "ابحث عن حلقة...",
     "noGroups": "لم يتم العثور على حلقات",
     "groupAdded": "تم إضافة الحلقة بنجاح",
+    "unpaid": "غير مدفوع",
     "groupDeleted": "تم حذف احلقة بنجاح",
     "selectedColor": "اللون المختار",
     "generalInfo": "📋 معلومات الحلقة العامة",

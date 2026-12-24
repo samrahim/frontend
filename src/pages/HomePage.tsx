@@ -13,7 +13,7 @@ import {
 import {
   useDashboardDataQuery,
   useGetSessionsQuery,
-  useInvoicesQuery,
+  // useInvoicesQuery,
 } from "../graphql";
 import RecentInvoicesCard from "../components/InvoicesCard";
 import QuickActionCard from "../components/QuickActionCard";
@@ -51,6 +51,9 @@ export function HomePage() {
     fetchPolicy: "cache-first",
   });
 
+  if (sessionsError) {
+    console.log("after session error ", sessionsError);
+  }
   const {
     data: dashboardInfo,
     loading: loadingInfo,
@@ -63,17 +66,17 @@ export function HomePage() {
   const [showAll, setShowAll] = useState(false);
   const [firstCount, setFirstCount] = useState(5);
 
-  const {
-    data: invoices,
-    error: invoicesError,
-    refetch: refetchInvoices,
-  } = useInvoicesQuery({
-    variables: {
-      where: {},
-      first: firstCount,
-    },
-    fetchPolicy: "cache-first",
-  });
+  // const {
+  //   data: invoices,
+  //   error: invoicesError,
+  //   refetch: refetchInvoices,
+  // } = useInvoicesQuery({
+  //   variables: {
+  //     where: {},
+  //     first: firstCount,
+  //   },
+  //   fetchPolicy: "cache-first",
+  // });
 
   const formattedDate = useMemo(
     () =>
@@ -125,15 +128,15 @@ export function HomePage() {
     });
   }, [data?.sessions?.edges]);
 
-  const totalInvoices = invoices?.invoices.totalCount || 0;
+  // const totalInvoices = invoices?.invoices.totalCount || 0;
 
-  const handleViewAllToggle = (shouldShowAll: boolean) => {
-    if (shouldShowAll) {
-      setFirstCount(totalInvoices || 100);
-    } else {
-      setFirstCount(5);
-    }
-  };
+  // const handleViewAllToggle = (shouldShowAll: boolean) => {
+  //   if (shouldShowAll) {
+  //     setFirstCount(totalInvoices || 100);
+  //   } else {
+  //     setFirstCount(5);
+  //   }
+  // };
 
   const displayedSessions = showAll
     ? sortedSessions
@@ -151,11 +154,11 @@ export function HomePage() {
   const handleReloadAll = () => {
     refetchInfo();
     refetchSessions();
-    refetchInvoices();
+    // refetchInvoices();
   };
 
   // 3. التحقق مما إذا كان هناك خطأ في أي من الطلبات الأساسية
-  const hasError = infoError || sessionsError || invoicesError;
+  const hasError = infoError || sessionsError;
   const { isLoading, isAuthenticated } = useAuth();
 
   // Prevent Apollo queries from running until Firebase resolves token state
@@ -198,12 +201,12 @@ export function HomePage() {
               <Heading as="h3" sx={{ fontSize: 3, color: "text" }}>
                 {t("Something went wrong while loading dashboard data")}
               </Heading>
-              <Text sx={{ color: "gray", fontSize: 1, maxW: "400px" }}>
+              {/* <Text sx={{ color: "gray", fontSize: 1, maxW: "400px" }}>
                 {infoError?.message ||
                   sessionsError?.message ||
                   invoicesError?.message ||
                   "Unable to connect to the server. Please try again."}
-              </Text>
+              </Text> */}
               <Button
                 onClick={handleReloadAll}
                 sx={{
@@ -507,11 +510,11 @@ export function HomePage() {
           })}
         </Card>
 
-        <RecentInvoicesCard
+        {/* <RecentInvoicesCard
           invoicesData={invoices?.invoices}
           totalCount={totalInvoices}
           onViewAll={handleViewAllToggle}
-        />
+        /> */}
         <QuickActionCard />
       </PageLayout>
     </Layout>

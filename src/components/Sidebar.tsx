@@ -78,7 +78,7 @@ export function AppSidebar({}) {
 
       {
         label: "Invoices",
-        path: "/Invoicespage",
+        path: "/StudentInvoices",
         icon: "🧾",
         translationKey: "navigation.invoices",
       },
